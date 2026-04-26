@@ -1,6 +1,20 @@
 {
   "name": "context-sieve",
   "version": "0.1.0",
+  "description": "A daemon sentinel that captures AI agent breakthroughs and prevents context rot.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yiwei79/context-sieve.git"
+  },
+  "author": "Yiwei Ye",
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "agent",
+    "context",
+    "gemini",
+    "daemon"
+  ],
   "main": "dist/sieve/index.js",
   "bin": {
     "context-sieve": "dist/sieve/index.js"
