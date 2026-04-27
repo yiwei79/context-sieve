@@ -6,24 +6,33 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const processor_1 = require("./processor");
 const injector_1 = require("./injector");
+const watcher_1 = require("./watcher");
 const chalk_1 = __importDefault(require("chalk"));
+const path_1 = __importDefault(require("path"));
 console.log(chalk_1.default.blue('Context-Sieve Daemon Started...'));
 const engine = new processor_1.SieveEngine();
-// Simulate a log stream for the demo
-const mockLogStream = [
-    '2026-04-26 10:00:01 INFO: Starting build...',
-    '2026-04-26 10:00:05 ERROR: Test failed: Race condition in Auth session handler',
-    '2026-04-26 10:05:20 INFO: File modified: src/auth/session.ts',
-    '2026-04-26 10:05:45 INFO: Running tests...',
-    '2026-04-26 10:05:50 INFO: Test passed'
-];
-mockLogStream.forEach(line => {
+// Use .gemini/logs in the current working directory
+const logDir = path_1.default.resolve(process.cwd(), '.gemini/logs');
+const watcher = new watcher_1.Watcher(logDir);
+console.log(chalk_1.default.gray(`Watching logs in: ${logDir}`));
+watcher.start((line) => {
     console.log(chalk_1.default.gray(`[LOG]: ${line}`));
     const signal = engine.ingest(line);
     if (signal === 'ARC_DETECTED') {
         console.log(chalk_1.default.green('✔ SUCCESS-AFTER-FAILURE ARC DETECTED!'));
-        const rule = 'Always use connectSafe() in Auth to prevent race conditions.';
+        // For now, we use a generic rule. Real extraction follows in Phase 2.
+        const rule = 'Verified breakthrough detected in logs.';
         injector_1.Injector.inject([rule], '.gemini_context');
         console.log(chalk_1.default.yellow(`✔ Injected new rule into .gemini_context`));
     }
+});
+// Ensure cleanup on exit
+process.on('SIGINT', () => {
+    console.log(chalk_1.default.blue('\nContext-Sieve Daemon Stopping...'));
+    watcher.stop();
+    process.exit();
+});
+process.on('SIGTERM', () => {
+    watcher.stop();
+    process.exit();
 });
