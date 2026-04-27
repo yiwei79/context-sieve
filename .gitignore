@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.sieve/
+.superpowers/
+.DS_Store
+.gemini/
+.gemini_context
+test_logs/
