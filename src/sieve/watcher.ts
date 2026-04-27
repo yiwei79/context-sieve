@@ -46,9 +46,7 @@ export class Watcher {
       const lines = this.buffer.split('\n');
       this.buffer = lines.pop() || '';
       for (const line of lines) {
-        if (line.trim()) {
-          onLine(line);
-        }
+        onLine(line);
       }
     });
 
