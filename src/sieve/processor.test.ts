@@ -36,4 +36,13 @@ describe('SieveEngine', () => {
     engine.reset();
     expect(engine.getState()).toBe('IDLE');
   });
+
+  it('should transition to FAILURE_DETECTED if a failure occurs while AWAITING_REFLECTION', () => {
+    engine.ingest('Test failed');
+    engine.ingest('Test passed');
+    expect(engine.getState()).toBe('AWAITING_REFLECTION');
+
+    engine.ingest('Another test failed');
+    expect(engine.getState()).toBe('FAILURE_DETECTED');
+  });
 });
