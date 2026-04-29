@@ -1,20 +1,24 @@
+export type EngineState = 'IDLE' | 'FAILURE_DETECTED' | 'AWAITING_REFLECTION';
+
 export class SieveEngine {
-  private history: string[] = [];
-  private hasFailure = false;
+  private state: EngineState = 'IDLE';
 
   ingest(line: string): string | null {
-    this.history.push(line);
     const lowerLine = line.toLowerCase();
     
-    if (lowerLine.includes('failed')) {
-      this.hasFailure = true;
+    if (this.state === 'IDLE' && lowerLine.includes('failed')) {
+      this.state = 'FAILURE_DETECTED';
+      return null;
     }
     
-    if (this.hasFailure && lowerLine.includes('passed')) {
-      this.hasFailure = false;
+    if (this.state === 'FAILURE_DETECTED' && lowerLine.includes('passed')) {
+      this.state = 'AWAITING_REFLECTION';
       return 'ARC_DETECTED';
     }
     
     return null;
   }
+
+  getState(): EngineState { return this.state; }
+  reset() { this.state = 'IDLE'; }
 }

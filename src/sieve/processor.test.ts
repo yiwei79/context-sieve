@@ -1,19 +1,39 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { SieveEngine } from './processor';
 
 describe('SieveEngine', () => {
-  it('should detect an arc when a failure is followed by a pass', () => {
-    const engine = new SieveEngine();
+  let engine: SieveEngine;
+
+  beforeEach(() => {
+    engine = new SieveEngine();
+  });
+
+  it('should start in IDLE state', () => {
+    expect(engine.getState()).toBe('IDLE');
+  });
+
+  it('should transition to FAILURE_DETECTED when a failure occurs', () => {
     engine.ingest('Test failed: Auth race condition');
-    engine.ingest('File modified: auth.ts');
+    expect(engine.getState()).toBe('FAILURE_DETECTED');
+  });
+
+  it('should transition to AWAITING_REFLECTION and return ARC_DETECTED when a pass follows a failure', () => {
+    engine.ingest('Test failed');
     const signal = engine.ingest('Test passed');
     expect(signal).toBe('ARC_DETECTED');
+    expect(engine.getState()).toBe('AWAITING_REFLECTION');
   });
 
   it('should not detect an arc if there was no failure', () => {
-    const engine = new SieveEngine();
     engine.ingest('File modified: auth.ts');
     const signal = engine.ingest('Test passed');
     expect(signal).toBeNull();
+    expect(engine.getState()).toBe('IDLE');
+  });
+
+  it('should reset to IDLE state', () => {
+    engine.ingest('Test failed');
+    engine.reset();
+    expect(engine.getState()).toBe('IDLE');
   });
 });
