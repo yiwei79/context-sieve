@@ -6,7 +6,7 @@ export class SieveEngine {
   ingest(line: string): string | null {
     const lowerLine = line.toLowerCase();
     
-    if (this.state === 'IDLE' && lowerLine.includes('failed')) {
+    if (lowerLine.includes('failed')) {
       this.state = 'FAILURE_DETECTED';
       return null;
     }
