@@ -15,13 +15,15 @@ Last reconciled: 2026-05-01.
 - [x] Add deterministic product harness for context-governance scenarios.
 - [x] Add checked-in GitHub Actions CI for the dedicated repo.
 - [x] Replace shell `tail` watcher with Node-native portable watcher.
-- [ ] Harden ledger integrity with schema/version metadata and safer writes.
+- [x] Harden ledger integrity with schema/version metadata and safer writes.
+- [ ] Add npm publish and standalone binary release workflow.
 
 ## Deferred Phase 2/3 Hardening
 
 - [x] Implement `context-sieve review` CLI.
 - [x] Add edit/approve/reject flow for pending ledger entries.
 - [ ] Watch ledger updates and rehydrate context after external status changes.
+- [ ] Add `context-sieve status` for config, ledger, and context target health.
 - [ ] Add ignore/noise suppression patterns.
 
 ## Completed
@@ -36,4 +38,5 @@ Last reconciled: 2026-05-01.
 - [x] Add `npm run harness` product-contract verification.
 - [x] Add Context Governance ADR.
 - [x] Add standalone scalability hardening plan.
+- [x] Validate remote GitHub Actions CI on `main`.
 - [x] Remove tracked `node_modules/` from the repo index.

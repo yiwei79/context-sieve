@@ -1,6 +1,6 @@
 # Plan: Standalone Scalability Hardening
 
-**Status:** Implemented through the portable watcher slice
+**Status:** Implemented through portable watcher and ledger integrity slices
 **Date:** 2026-05-01
 **Goal:** Improve Context-Sieve as an independent product workspace with scalable, portable, release-quality internals.
 
@@ -10,9 +10,9 @@ Context-Sieve is a standalone product. Do not integrate it with Syntropy or othe
 
 ## Highest-Alignment Sequence
 
-1. Validate CI remotely after local commits are pushed.
-2. Replace shell `tail` watching with a Node-native watcher/log reader. **Implemented locally.**
-3. Harden ledger integrity with schema/version and safer write behavior.
+1. Validate CI remotely after local commits are pushed. **Implemented.**
+2. Replace shell `tail` watching with a Node-native watcher/log reader. **Implemented.**
+3. Harden ledger integrity with schema/version and safer write behavior. **Implemented.**
 4. Improve CLI quality around status, validation, and review ergonomics.
 5. Add npm publish/release automation after runtime portability is stable.
 6. Defer larger memory features until the product is release-stable.

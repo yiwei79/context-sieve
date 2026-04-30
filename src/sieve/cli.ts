@@ -8,7 +8,7 @@ import {
 } from './config';
 import { DaemonHandle, startDaemon as defaultStartDaemon } from './daemon';
 import { Injector } from './injector';
-import { Ledger, LedgerEntry } from './ledger';
+import { Ledger, LedgerDiagnostic, LedgerEntry } from './ledger';
 
 interface CliDependencies {
   cwd?: string;
@@ -29,6 +29,17 @@ function renderPendingEntries(entries: LedgerEntry[]) {
   return [
     'Pending rules:',
     ...pending.map((entry) => `${entry.id}  ${entry.rule}`),
+  ].join('\n');
+}
+
+function renderLedgerDiagnostics(diagnostics: LedgerDiagnostic[]) {
+  if (diagnostics.length === 0) {
+    return undefined;
+  }
+
+  return [
+    'Ledger diagnostics:',
+    ...diagnostics.map((diagnostic) => `line ${diagnostic.line}: ${diagnostic.message}`),
   ].join('\n');
 }
 
@@ -106,7 +117,12 @@ export function createCli(dependencies: CliDependencies = {}) {
 
   const listPending = () => {
     const { ledger } = withReviewLedger();
-    output(renderPendingEntries(ledger.getAll()));
+    const entries = ledger.getAll();
+    const diagnostics = renderLedgerDiagnostics(ledger.getDiagnostics());
+    if (diagnostics) {
+      output(chalk.yellow(diagnostics));
+    }
+    output(renderPendingEntries(entries));
   };
 
   const review = program
@@ -128,7 +144,7 @@ export function createCli(dependencies: CliDependencies = {}) {
       requirePendingEntry(ledger, id);
       const entry = ledger.updateEntry(id, { status: 'approved' });
       rehydrateContext(config, ledger);
-      output(chalk.green(`Approved ${entry?.id}`));
+      output(chalk.green(`Approved ${entry.id}`));
     });
 
   review
@@ -140,7 +156,7 @@ export function createCli(dependencies: CliDependencies = {}) {
       requirePendingEntry(ledger, id);
       const entry = ledger.updateEntry(id, { status: 'rejected' });
       rehydrateContext(config, ledger);
-      output(chalk.yellow(`Rejected ${entry?.id}`));
+      output(chalk.yellow(`Rejected ${entry.id}`));
     });
 
   review
@@ -158,7 +174,7 @@ export function createCli(dependencies: CliDependencies = {}) {
       requirePendingEntry(ledger, id);
       const entry = ledger.updateEntry(id, { rule });
       rehydrateContext(config, ledger);
-      output(chalk.green(`Updated ${entry?.id}`));
+      output(chalk.green(`Updated ${entry.id}`));
     });
 
   return program;

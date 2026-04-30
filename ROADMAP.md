@@ -24,6 +24,7 @@ Last reconciled: 2026-05-01.
 - [x] Persist local project memory under `.sieve/memory.jsonl`.
 - [x] Implement `context-sieve review` CLI.
 - [x] Add edit/approve/reject review flow.
+- [x] Add schema versioning, diagnostics, and atomic rewrites for ledger updates.
 - [ ] Watch ledger changes and rehydrate context after external status updates.
 - [ ] Add ignore/noise suppression rules.
 

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { Injector } from './injector';
-import { LedgerEntry } from './ledger';
+import { LEDGER_SCHEMA_VERSION, LedgerEntry } from './ledger';
 
 describe('Injector', () => {
   const testFile = '.test_gemini_context';
@@ -23,6 +23,7 @@ describe('Injector', () => {
   it('should support ephemeral reflection prompts', () => {
     const entries: LedgerEntry[] = [
       {
+        schema_version: LEDGER_SCHEMA_VERSION,
         id: '1',
         rule: 'Approved Rule',
         status: 'approved',
@@ -48,6 +49,7 @@ describe('Injector', () => {
   it('should clear reflection prompts', () => {
     const entries: LedgerEntry[] = [
       {
+        schema_version: LEDGER_SCHEMA_VERSION,
         id: '1',
         rule: 'Approved Rule',
         status: 'approved',

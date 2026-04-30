@@ -101,7 +101,7 @@ This writes:
 - **The Engine:** Stream-processes logs to find semantic breakthroughs.
 - **The Watcher:** Uses a portable Node-native file watcher with per-file offsets instead of shell `tail`.
 - **The Adapters:** Agent log and context targets should be provider-neutral. Gemini support is a legacy adapter, not the product identity.
-- **The Ledger:** Uses a Hybrid model. Project-specific traps stay in `.sieve/memory.jsonl`, while your personal developer persona stays in `~/.sieve/global.json`.
+- **The Ledger:** Stores versioned JSONL entries in `.sieve/memory.jsonl`, reports malformed lines, and atomically rewrites reviewed entries.
 - **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
 - **The Review CLI:** Lets humans edit, approve, or reject pending lessons before they become verified invariants.
 - **The Harness:** Runs deterministic product-contract scenarios without real watchers or external agents.

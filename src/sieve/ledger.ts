@@ -2,9 +2,17 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
+export const LEDGER_SCHEMA_VERSION = 1;
 export type LedgerStatus = 'pending' | 'approved' | 'rejected';
 
+export interface LedgerDiagnostic {
+  line: number;
+  message: string;
+  content: string;
+}
+
 export interface LedgerEntry {
+  schema_version: typeof LEDGER_SCHEMA_VERSION;
   id: string;
   rule: string;
   status: LedgerStatus;
@@ -15,8 +23,14 @@ export interface LedgerEntry {
   };
 }
 
+interface LedgerRecord {
+  raw: string;
+  entry: LedgerEntry | null;
+}
+
 export class Ledger {
   private globalPath: string;
+  private diagnostics: LedgerDiagnostic[] = [];
 
   constructor(private localPath: string) {
     this.globalPath = path.join(os.homedir(), '.sieve', 'global.json');
@@ -31,16 +45,28 @@ export class Ledger {
     fs.appendFileSync(absoluteLocalPath, JSON.stringify(rule) + '\n');
   }
 
-  private writeAll(entries: LedgerEntry[]) {
+  private writeLines(lines: string[]) {
     const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
-    fs.writeFileSync(
-      absoluteLocalPath,
-      entries.map((entry) => JSON.stringify(entry)).join('\n') + (entries.length > 0 ? '\n' : '')
+    const tempPath = path.join(
+      path.dirname(absoluteLocalPath),
+      `.${path.basename(absoluteLocalPath)}.${process.pid}.${Date.now()}.tmp`
     );
+    const content = lines.join('\n') + (lines.length > 0 ? '\n' : '');
+
+    try {
+      fs.writeFileSync(tempPath, content);
+      fs.renameSync(tempPath, absoluteLocalPath);
+    } catch (error) {
+      if (fs.existsSync(tempPath)) {
+        fs.unlinkSync(tempPath);
+      }
+      throw error;
+    }
   }
 
   add(partial: Partial<LedgerEntry>): LedgerEntry {
     const entry: LedgerEntry = {
+      schema_version: LEDGER_SCHEMA_VERSION,
       id: Math.random().toString(36).substring(2, 11),
       rule: partial.rule || '',
       status: partial.status || 'pending',
@@ -51,24 +77,30 @@ export class Ledger {
     return entry;
   }
 
-  updateEntry(id: string, update: Partial<Pick<LedgerEntry, 'rule' | 'status'>>): LedgerEntry | undefined {
-    const all = this.getAll();
+  updateEntry(id: string, update: Partial<Pick<LedgerEntry, 'rule' | 'status'>>): LedgerEntry {
+    const records = this.readRecords();
     let updatedEntry: LedgerEntry | undefined;
+    let matchCount = 0;
 
-    const updated = all.map((entry) => {
-      if (entry.id === id) {
-        updatedEntry = { ...entry, ...update };
-        return updatedEntry;
+    const updatedRecords = records.map((record) => {
+      if (record.entry?.id === id) {
+        matchCount += 1;
+        updatedEntry = { ...record.entry, ...update };
+        return { ...record, entry: updatedEntry };
       }
 
-      return entry;
+      return record;
     });
 
-    if (!updatedEntry) {
-      return undefined;
+    if (matchCount === 0 || !updatedEntry) {
+      throw new Error(`No ledger entry found for id "${id}".`);
     }
 
-    this.writeAll(updated);
+    if (matchCount > 1) {
+      throw new Error(`Ledger contains ${matchCount} entries for id "${id}".`);
+    }
+
+    this.writeLines(updatedRecords.map((record) => record.entry ? JSON.stringify(record.entry) : record.raw));
     return updatedEntry;
   }
 
@@ -84,23 +116,104 @@ export class Ledger {
     return this.getAll().filter((entry) => entry.status === status);
   }
 
+  getDiagnostics(): LedgerDiagnostic[] {
+    this.getAll();
+    return [...this.diagnostics];
+  }
+
   getAll(): LedgerEntry[] {
+    return this.readRecords()
+      .map((record) => record.entry)
+      .filter((entry): entry is LedgerEntry => entry !== null);
+  }
+
+  private readRecords(): LedgerRecord[] {
     const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
     if (!fs.existsSync(absoluteLocalPath)) {
+      this.diagnostics = [];
       return [];
     }
 
+    this.diagnostics = [];
     const content = fs.readFileSync(absoluteLocalPath, 'utf-8');
     return content
       .split('\n')
-      .filter((line) => line.trim() !== '')
-      .map((line) => {
-        try {
-          return JSON.parse(line) as LedgerEntry;
-        } catch (error) {
+      .map((line, index) => {
+        if (line.trim() === '') {
           return null;
         }
+
+        return {
+          raw: line,
+          entry: this.parseLine(line, index + 1),
+        };
       })
-      .filter((entry): entry is LedgerEntry => entry !== null);
+      .filter((record): record is LedgerRecord => record !== null);
   }
+
+  private parseLine(line: string, lineNumber: number): LedgerEntry | null {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(line);
+    } catch {
+      this.addDiagnostic(lineNumber, 'Malformed JSON.', line);
+      return null;
+    }
+
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      this.addDiagnostic(lineNumber, 'Ledger line must be an object.', line);
+      return null;
+    }
+
+    const entry = raw as Partial<LedgerEntry>;
+    const schemaVersion = entry.schema_version ?? LEDGER_SCHEMA_VERSION;
+    if (schemaVersion !== LEDGER_SCHEMA_VERSION) {
+      this.addDiagnostic(lineNumber, `Unsupported schema version ${schemaVersion}.`, line);
+      return null;
+    }
+
+    if (typeof entry.id !== 'string' || !entry.id) {
+      this.addDiagnostic(lineNumber, 'Ledger entry is missing a string id.', line);
+      return null;
+    }
+
+    if (typeof entry.rule !== 'string') {
+      this.addDiagnostic(lineNumber, 'Ledger entry is missing a string rule.', line);
+      return null;
+    }
+
+    if (!isLedgerStatus(entry.status)) {
+      this.addDiagnostic(lineNumber, 'Ledger entry has an invalid status.', line);
+      return null;
+    }
+
+    if (typeof entry.created_at !== 'string') {
+      this.addDiagnostic(lineNumber, 'Ledger entry is missing a string created_at.', line);
+      return null;
+    }
+
+    const metadata = entry.metadata && typeof entry.metadata === 'object'
+      ? entry.metadata
+      : { source_arc: [], confidence: 1.0 };
+
+    return {
+      schema_version: LEDGER_SCHEMA_VERSION,
+      id: entry.id,
+      rule: entry.rule,
+      status: entry.status,
+      created_at: entry.created_at,
+      metadata: {
+        source_arc: Array.isArray(metadata.source_arc) ? metadata.source_arc : [],
+        confidence: typeof metadata.confidence === 'number' ? metadata.confidence : 1.0,
+      },
+    };
+  }
+
+  private addDiagnostic(line: number, message: string, content: string) {
+    this.diagnostics.push({ line, message, content });
+  }
+}
+
+function isLedgerStatus(value: unknown): value is LedgerStatus {
+  return value === 'pending' || value === 'approved' || value === 'rejected';
 }

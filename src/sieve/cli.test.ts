@@ -66,6 +66,21 @@ describe('CLI config ergonomics', () => {
     expect(output).toHaveBeenCalledWith(expect.stringContaining('Review provider-neutral context.'));
   });
 
+  it('reports malformed ledger lines during review listing', async () => {
+    const cwd = createTempProject('context-sieve-cli-review-diagnostics-');
+    const ledgerPath = path.join(cwd, '.sieve/memory.jsonl');
+    fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+    fs.writeFileSync(ledgerPath, '{not-json\n');
+    const output = vi.fn();
+    const cli = createCli({ cwd, startDaemon: vi.fn(), output });
+
+    await cli.parseAsync(['node', 'context-sieve', 'review']);
+
+    expect(output).toHaveBeenCalledWith(expect.stringContaining('Ledger diagnostics:'));
+    expect(output).toHaveBeenCalledWith(expect.stringContaining('line 1: Malformed JSON.'));
+    expect(output).toHaveBeenCalledWith('No pending rules.');
+  });
+
   it('approves a pending review entry and rehydrates context', async () => {
     const cwd = createTempProject('context-sieve-cli-review-approve-');
     const entry = createLedger(cwd).add({ rule: 'Approved lessons hydrate as verified invariants.' });

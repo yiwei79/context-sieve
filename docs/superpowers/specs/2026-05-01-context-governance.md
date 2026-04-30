@@ -10,6 +10,7 @@ Context-Sieve treats the ledger as the durable source of truth and all context t
 
 ## Lifecycle
 
+- New ledger entries use `schema_version: 1`.
 - `pending`: A proposed lesson that may be useful but has not been trusted yet.
 - `approved`: A verified invariant that is safe to hydrate into the verified section.
 - `rejected`: A lesson that should not influence agent behavior.
@@ -30,6 +31,8 @@ Context-Sieve treats the ledger as the durable source of truth and all context t
 - `reject` removes a pending entry from future context hydration.
 - `edit` may refine a pending entry without changing its trust status.
 - Every review mutation must rehydrate configured context targets from the ledger.
+- Review mutations must fail explicitly when an ID is missing or duplicated.
+- Malformed ledger lines are reported as diagnostics and skipped rather than crashing context hydration.
 
 ## Adapter Rules
 

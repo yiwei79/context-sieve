@@ -57,7 +57,7 @@ context-sieve review reject <id>
 - The **Watcher** reads appended lines from the current log source with a portable Node-native file watcher. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
 - The **Messenger** injects a reflection prompt and waits for `SIEVE_RULE: <lesson>`.
-- The **Ledger** stores the extracted lesson.
+- The **Ledger** stores the extracted lesson as versioned JSONL and reports malformed lines during review.
 - The **Review CLI** lets humans edit, approve, or reject pending lessons.
 - The **Injector** hydrates the current context target. Today this defaults to `.sieve/context.md`; `AGENTS.md` can be used with a managed block, and `.gemini_context` is available as a legacy target.
 
@@ -85,6 +85,6 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **Ledger Integrity:** Add schema/version metadata and safer writes.
 - **Distribution Hardening:** Add npm publish and standalone release paths.
 - **Ledger Reactivity:** Watch ledger updates and rehydrate context after external status changes.
+- **Status UX:** Add `context-sieve status` for config, ledger, and context target health.
