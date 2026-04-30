@@ -31,6 +31,12 @@ Run the daemon in the background of your project:
 context-sieve
 ```
 
+Run the deterministic product harness:
+
+```bash
+npm run harness
+```
+
 Initialize a config profile without hand-editing JSON:
 
 ```bash
@@ -87,6 +93,7 @@ This writes:
 - **The Adapters:** Agent log and context targets should be provider-neutral. Gemini support is a legacy adapter, not the product identity.
 - **The Ledger:** Uses a Hybrid model. Project-specific traps stay in `.sieve/memory.jsonl`, while your personal developer persona stays in `~/.sieve/global.json`.
 - **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
+- **The Harness:** Runs deterministic product-contract scenarios without real watchers or external agents.
 
 ## License
 MIT

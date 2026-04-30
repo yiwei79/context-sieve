@@ -23,6 +23,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "ts-node src/sieve/index.ts",
+    "harness": "ts-node src/sieve/harness.ts",
     "build": "rimraf dist && tsc",
     "start": "node dist/sieve/index.js"
   },

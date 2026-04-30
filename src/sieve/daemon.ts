@@ -46,8 +46,8 @@ export function startDaemon(config: SieveConfig, options: DaemonOptions = {}): D
   const messenger = new Messenger((rule, id) => {
     console.log(chalk.green(`✔ RULE EXTRACTED [${id}]: ${rule}`));
     ledger.updateRule(id, rule, 'approved');
-    Injector.injectFromLedger(ledger.getAll(), config.contextTargets);
     Injector.clearReflectionPrompt();
+    Injector.injectFromLedger(ledger.getAll(), config.contextTargets);
     engine.reset();
     console.log(chalk.yellow(`✔ Injected updated rules and cleared prompt.`));
   }, {

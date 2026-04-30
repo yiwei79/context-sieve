@@ -38,6 +38,12 @@ To run once with a profile override without writing config:
 context-sieve --profile legacy-gemini
 ```
 
+To verify the product contract without real watchers or external agents:
+
+```bash
+npm run harness
+```
+
 ### What happens?
 - The **Watcher** tails the current log source. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
@@ -63,6 +69,7 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.
 - `src/sieve/daemon.ts`: The daemon loop and reflection expiry coordinator.
+- `src/sieve/harness.ts`: Deterministic product-contract scenarios.
 - `src/sieve/watcher.ts`: The log tailing implementation.
 - `src/sieve/index.ts`: The daemon entry point.
 

@@ -45,6 +45,10 @@ Last reconciled: 2026-05-01.
    - Added `src/sieve/cli.ts` with `context-sieve init --profile default` and `context-sieve init --profile legacy-gemini`.
    - Added runtime `context-sieve --profile legacy-gemini` override for one-off legacy runs.
    - Added `src/sieve/daemon.ts` so CLI parsing can be tested without starting file watchers.
+7. **Phase 4 Product Harness Scaffold**
+   - Added `src/sieve/harness.ts` with deterministic product-contract scenarios.
+   - Added `src/sieve/harness.test.ts` so unit verification fails if the product contract regresses.
+   - Harness covers default context hydration, managed `AGENTS.md` blocks, explicit legacy Gemini behavior, reflection timeout cleanup, and pending-rule trust boundaries.
 
 ## Active Phase 4 Boundary
 
@@ -67,7 +71,7 @@ Remaining priority order:
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

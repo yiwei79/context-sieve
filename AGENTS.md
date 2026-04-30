@@ -21,6 +21,7 @@ Context-Sieve is the canonical independent product repo for durable agent contex
 ## Verification
 
 ```bash
+npm run harness
 npm test
 npm run build
 ```

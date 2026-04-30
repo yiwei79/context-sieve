@@ -12,6 +12,7 @@ Last reconciled: 2026-05-01.
 - [x] Refactor `src/sieve/injector.ts` to hydrate configurable targets instead of defaulting to `.gemini_context`.
 - [x] Update README and user guide after adapter behavior is implemented.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
+- [x] Add deterministic product harness for context-governance scenarios.
 - [ ] Add checked-in GitHub Actions CI for the dedicated repo.
 
 ## Deferred Phase 2/3 Hardening
@@ -30,4 +31,5 @@ Last reconciled: 2026-05-01.
 - [x] Integrate Messenger loopback into the daemon.
 - [x] Add `context-sieve init --profile ...` and runtime `--profile` selection.
 - [x] Add timeout/expiry handling for ignored reflection prompts.
+- [x] Add `npm run harness` product-contract verification.
 - [x] Remove tracked `node_modules/` from the repo index.

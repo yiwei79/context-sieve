@@ -14,6 +14,7 @@ Context-Sieve is an independent product repo nested inside `FunProjects` for loc
 
 ```bash
 npm install
+npm run harness
 npm test
 npm run build
 ```
@@ -25,6 +26,7 @@ npm run build
 | CLI entry | `src/sieve/index.ts` |
 | CLI commands | `src/sieve/cli.ts` |
 | Daemon runtime | `src/sieve/daemon.ts` |
+| Product harness | `src/sieve/harness.ts` |
 | Failure/success processing | `src/sieve/processor.ts` |
 | Persistent ledger | `src/sieve/ledger.ts` |
 | Context injection | `src/sieve/injector.ts` |
