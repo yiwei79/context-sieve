@@ -1,11 +1,14 @@
 # Design Specification: Context-Sieve Productization & CI/CD
 
 **Date:** 2026-04-26
-**Status:** Approved
+**Status:** Partially historical; Phase 4 owns remaining CI/release hardening
 **Topic:** Transitioning Context-Sieve from Lab Experiment to Distributed Product
 
 ## 1. Goal
 Prepare Context-Sieve for public distribution via NPM and establish a robust CI/CD pipeline within the existing monorepo to ensure reliability during the "Incubator" phase.
+
+## 0. Reconciliation Note
+Build pipeline and `bin` mapping are implemented in the dedicated repo. The CI details in this spec reference the old monorepo `superpowers-lab` path and are no longer the desired implementation. Add dedicated-repo CI under Phase 4 instead.
 
 ## 2. CI/CD Pipeline Design
 A GitHub Actions workflow will be implemented to provide automated verification.

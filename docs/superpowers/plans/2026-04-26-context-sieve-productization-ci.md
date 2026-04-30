@@ -1,5 +1,7 @@
 # Context-Sieve Productization & CI/CD Implementation Plan
 
+**Status:** Partially historical. Build pipeline and bin mapping exist; checked-in CI/release automation remains part of Phase 4 because no `.github/workflows/*.yml` is present in this checkout.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Transition Context-Sieve from a lab experiment to a portable, NPM-ready product with automated CI/CD verification.

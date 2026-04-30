@@ -1,5 +1,7 @@
 # Phase 3: The Messenger Implementation Plan
 
+**Status:** Implemented with known timeout gap. This is now a historical plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement Loopback Prompting for intelligent rule extraction. The daemon will prompt the active agent to summarize its own breakthroughs, and then capture that summary back into the ledger.
@@ -18,7 +20,7 @@
 - Modify: `src/sieve/processor.ts`
 - Test: `src/sieve/processor.test.ts`
 
-- [ ] **Step 1: Write failing test for state machine**
+- [x] **Step 1: Write failing test for state machine**
 ```typescript
 import { it, expect, describe } from 'vitest';
 import { SieveEngine } from './processor';
@@ -38,7 +40,7 @@ describe('SieveEngine State Machine', () => {
 });
 ```
 
-- [ ] **Step 2: Refactor SieveEngine**
+- [x] **Step 2: Refactor SieveEngine**
 ```typescript
 export type EngineState = 'IDLE' | 'FAILURE_DETECTED' | 'AWAITING_REFLECTION';
 
@@ -66,10 +68,10 @@ export class SieveEngine {
 }
 ```
 
-- [ ] **Step 3: Verify tests pass**
+- [x] **Step 3: Verify tests pass**
 Run: `npx vitest src/sieve/processor.test.ts`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/sieve/processor.ts src/sieve/processor.test.ts
 git commit -m "feat: upgrade SieveEngine to state machine for Phase 3"
@@ -82,7 +84,7 @@ git commit -m "feat: upgrade SieveEngine to state machine for Phase 3"
 - Modify: `src/sieve/injector.ts`
 - Test: `src/sieve/injector.test.ts`
 
-- [ ] **Step 1: Write failing test for ephemeral prompt**
+- [x] **Step 1: Write failing test for ephemeral prompt**
 ```typescript
 import { it, expect, describe, beforeEach } from 'vitest';
 import { Injector } from './injector';
@@ -104,7 +106,7 @@ describe('Injector Ephemeral Blocks', () => {
 });
 ```
 
-- [ ] **Step 2: Update Injector implementation**
+- [x] **Step 2: Update Injector implementation**
 Add static methods for managing the reflection prompt block. It should preserve existing invariants.
 ```typescript
 // Add to Injector class in src/sieve/injector.ts
@@ -127,10 +129,10 @@ private static sync(targetFile: string) {
 }
 ```
 
-- [ ] **Step 3: Verify tests pass**
+- [x] **Step 3: Verify tests pass**
 Run: `npx vitest src/sieve/injector.test.ts`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/sieve/injector.ts src/sieve/injector.test.ts
 git commit -m "feat: support ephemeral reflection prompts in Injector"
@@ -143,7 +145,7 @@ git commit -m "feat: support ephemeral reflection prompts in Injector"
 - Create: `src/sieve/messenger.ts`
 - Test: `src/sieve/messenger.test.ts`
 
-- [ ] **Step 1: Write failing test for Messenger**
+- [x] **Step 1: Write failing test for Messenger**
 ```typescript
 import { it, expect, describe, vi } from 'vitest';
 import { Messenger } from './messenger';
@@ -162,7 +164,7 @@ describe('Messenger', () => {
 });
 ```
 
-- [ ] **Step 2: Implement Messenger**
+- [x] **Step 2: Implement Messenger**
 ```typescript
 export class Messenger {
   constructor(private onRuleExtracted: (rule: string) => void) {}
@@ -180,10 +182,10 @@ export class Messenger {
 }
 ```
 
-- [ ] **Step 3: Verify tests pass**
+- [x] **Step 3: Verify tests pass**
 Run: `npx vitest src/sieve/messenger.test.ts`
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 ```bash
 git add src/sieve/messenger.ts src/sieve/messenger.test.ts
 git commit -m "feat: implement Messenger for Loopback Prompting"
@@ -195,7 +197,7 @@ git commit -m "feat: implement Messenger for Loopback Prompting"
 **Files:**
 - Modify: `src/sieve/index.ts`
 
-- [ ] **Step 1: Integrate Messenger into daemon**
+- [x] **Step 1: Integrate Messenger into daemon**
 ```typescript
 // In index.ts
 const messenger = new Messenger((rule) => {
@@ -215,14 +217,14 @@ watcher.start((line) => {
 });
 ```
 
-- [ ] **Step 2: Final Verification**
+- [x] **Step 2: Final Verification**
 1. Run daemon.
 2. Simulate failure -> success in a watched log.
 3. Verify `.gemini_context` shows the prompt.
 4. Simulate agent outputting `SIEVE_RULE: Test rule`.
 5. Verify prompt disappears and ledger is updated.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 ```bash
 git add src/sieve/index.ts
 git commit -m "feat: integrate Messenger loopback into daemon"

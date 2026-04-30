@@ -1,5 +1,7 @@
 # Context-Sieve (The Daemon Sentinel) Implementation Plan
 
+**Status:** Historical. Core engine, ledger, injector, and daemon entry point now exist under `src/sieve/`; paths in this original plan still reference the old `superpowers-lab` location and should not guide new work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a modular context sentinel that captures "Thought-Scraping" lessons from agent logs and injects them as high-signal rules into future sessions.

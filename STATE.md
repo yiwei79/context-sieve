@@ -2,39 +2,69 @@
 
 This file tracks the current state of the **Context-Sieve** product development. **Any agent initializing this workspace MUST read this file to resume context.**
 
-## 🏁 Current Status
-- **Phase:** Phase 4: Distribution & Hardening (Planning).
-- **Environment:** Dedicated Repository (`yiwei79/context-sieve`).
-- **Build Status:** GREEN (Verified by local tests and path-filtered GitHub Actions).
-- **Repo Hygiene:** `node_modules/` removed from git tracking in the nested repo index; local install remains on disk and `.gitignore` already excludes it.
+Last reconciled: 2026-05-01.
 
-## ✅ Completed Milestones
-1. **Phase 1: Live Log Tailing:** 
+## Current Status
+
+- **Phase:** Phase 4: Adapter & Distribution Hardening.
+- **Environment:** Dedicated product repository (`yiwei79/context-sieve`) nested locally inside `FunProjects`.
+- **Current Branch:** `main`.
+- **Verification:** GREEN locally with `npm test` and `npm run build`.
+- **Repo Hygiene:** `node_modules/` is no longer tracked; local install remains on disk and `.gitignore` excludes generated state.
+
+## Completed Milestones
+
+1. **Phase 1: Live Log Tailing**
    - Implemented `Watcher` using native `tail -f`.
-   - Main loop ingests real-time data from legacy `.gemini/logs/`.
-   - Auto-injection of rules into legacy `.gemini_context` verified.
-2. **Phase 2: The Negotiator:**
-   - Implemented stateful `Ledger` (JSONL) for rule tracking.
-   - Added tiered injection (Verified Invariants vs Proposed Lessons).
-   - Created CLI Negotiator (`context-sieve review`) with `inquirer`.
-3. **Phase 3: The Messenger:**
-   - Implemented Loopback Prompting for intelligent rule extraction.
-   - Refactored `SieveEngine` into a robust state machine.
-   - Added `Messenger` for stateful reflection tracking and `SIEVE_RULE:` extraction.
-   - Support for ephemeral context blocks in `Injector`.
-4. **Productization:**
-   - NPM-ready structure with `bin` mapping.
-   - GitHub Actions CI pipeline established.
+   - Main loop ingests real-time data from a configured directory, currently hardcoded to legacy `.gemini/logs/` in `src/sieve/index.ts`.
+   - Watcher behavior is covered by `src/sieve/watcher.test.ts`.
+2. **Phase 2: Ledger & Tiered Injection**
+   - Implemented `Ledger` JSONL storage for `pending`, `approved`, and `rejected` rules.
+   - Added `Injector.injectFromLedger()` with Verified Invariants and Proposed Lessons sections.
+   - Added project-local ledger defaulting to `.sieve/memory.jsonl`.
+   - **Not implemented yet:** `context-sieve review` CLI and ledger external-change watcher.
+3. **Phase 3: Messenger Loopback**
+   - Implemented `SieveEngine` state machine: `IDLE -> FAILURE_DETECTED -> AWAITING_REFLECTION`.
+   - Fixed global failure transition while awaiting reflection.
+   - Implemented stateful `Messenger` request IDs and `SIEVE_RULE:` extraction.
+   - Implemented ephemeral reflection prompt support in `Injector`.
+   - Integrated Messenger into the daemon loop in `src/sieve/index.ts`.
+   - **Known gap:** reflection prompt timeout/expiry is not implemented yet.
+4. **Productization Baseline**
+   - Added npm package shape and `bin` mapping for `context-sieve`.
+   - Added path resolution relative to `process.cwd()` for local project state.
+   - Removed tracked dependencies from git history moving forward.
+5. **Phase 4 Adapter Baseline**
+   - Added `src/sieve/config.ts` with `loadConfig()`, provider-neutral defaults, and explicit legacy Gemini config.
+   - Added `src/sieve/logSource.ts` as the log-source adapter boundary.
+   - Added `src/sieve/contextTarget.ts` as the context-target adapter boundary.
+   - Refactored `src/sieve/index.ts` to use configured log sources instead of hardcoded `.gemini/logs/`.
+   - Refactored `src/sieve/injector.ts` to hydrate configured context targets instead of defaulting to `.gemini_context`.
+   - Added tests proving default config does not depend on Gemini paths and that `AGENTS.md` can be updated safely via managed block.
 
-## 🛠️ Active Brainstorming: Phase 4 (Distribution & Hardening)
-- Refined log parsing (Regex-based) for different agent frameworks.
-- Codex/OpenCode/generic agent-log adapters so Gemini is a legacy adapter, not the product identity.
-- Support for standalone binary releases (macOS/Linux/Windows).
-- Configurable context targets such as `AGENTS.md`, `.sieve/context.md`, and legacy `.gemini_context`.
-- Performance optimization for large ledgers.
+## Active Phase 4 Boundary
 
-## 📓 Technical Context for Next Agent
-- **Branch:** `feat/sieve-messenger` (Latest).
-- **Worktree:** `.worktrees/messenger/`
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`.
-- **Key Loop:** Detection (Engine) -> Prompt (Injector) -> Signal (Messenger) -> Update (Ledger).
+The next product work is provider-neutral adapter hardening. Gemini behavior must remain available as a legacy adapter, but it should not define the product identity.
+
+Current defaults:
+
+1. Logs: `.sieve/logs` via the `tail` log source adapter.
+2. Context: `.sieve/context.md` with replace strategy.
+3. Ledger: `.sieve/memory.jsonl`.
+
+Legacy Gemini support is available through explicit config, not default product identity.
+
+Remaining priority order:
+
+1. Add CLI/config ergonomics for selecting default vs legacy profiles without editing code.
+2. Add reflection prompt timeout/expiry handling.
+3. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
+4. Add checked-in CI/release automation for the dedicated repo.
+5. Replace shell/tail behavior with a portable watcher before standalone binary release.
+
+## Technical Context for Next Agent
+
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
+- **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
+- **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
+- **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

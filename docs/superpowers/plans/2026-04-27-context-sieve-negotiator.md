@@ -1,5 +1,7 @@
 # Phase 2: The Negotiator Implementation Plan
 
+**Status:** Partially implemented. Ledger storage, tiered injection, and basic daemon integration exist, but the CLI Negotiator, edit/review flow, and ledger external-change watcher are deferred until after Phase 4 adapter/config hardening.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement a Reactive Ledger system for human-in-the-loop validation of discovered rules, supporting both CLI and GUI (Harness-level) reviews.

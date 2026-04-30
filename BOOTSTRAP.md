@@ -26,9 +26,12 @@ npm run build
 | Failure/success processing | `src/sieve/processor.ts` |
 | Persistent ledger | `src/sieve/ledger.ts` |
 | Context injection | `src/sieve/injector.ts` |
+| Config defaults/loading | `src/sieve/config.ts` |
+| Context target adapters | `src/sieve/contextTarget.ts` |
+| Log source adapters | `src/sieve/logSource.ts` |
 | Reflection/messenger loop | `src/sieve/messenger.ts` |
 | Log watching | `src/sieve/watcher.ts` |
 
 ## Current Cleanup Need
 
-`STATE.md`, `ROADMAP.md`, and `TODO.md` currently describe different phase boundaries. Reconcile those before major feature work so future agents can resume from one clear product state.
+`STATE.md`, `ROADMAP.md`, and `TODO.md` are reconciled as of 2026-05-01. Keep them updated when changing phase boundaries so future agents can resume from one clear product state.

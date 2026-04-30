@@ -1,11 +1,14 @@
 # Design Specification: Context-Sieve Phase 2 (The Negotiator)
 
 **Date:** 2026-04-27
-**Status:** Draft
+**Status:** Partially implemented; CLI review deferred
 **Topic:** Human-in-the-loop validation via Reactive Ledger
 
 ## 1. Goal
 Implement a cross-platform "Negotiation" layer that allows users (and AI agents) to review, edit, and approve discovered rules before they are codified as project invariants.
+
+## 0. Reconciliation Note
+The ledger and tiered injection pieces are implemented. The `context-sieve review` CLI, edit/approve/reject terminal flow, and ledger external-change watcher are not implemented yet and are deferred until after the Phase 4 adapter/config boundary is stable.
 
 ## 2. Architecture: The Reactive Ledger
 Instead of a direct `Watcher -> Injector` pipeline, we introduce a stateful `Ledger` that decouples detection from injection.

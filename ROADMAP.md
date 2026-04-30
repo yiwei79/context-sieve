@@ -1,30 +1,61 @@
-# Context-Sieve Roadmap 🗺️
+# Context-Sieve Roadmap
 
-This document outlines the evolutionary phases of the **Context-Sieve** project.
+This document outlines the evolutionary phases of the **Context-Sieve** product.
 
-## ✅ Phase 1: Live Log Tailing (Current State)
+Last reconciled: 2026-05-01.
+
+## Phase 1: Live Log Tailing - Complete
+
 **Goal:** Transition from mock simulation to a functional background daemon.
+
 - [x] Implement `Watcher` class using native `tail -f`.
 - [x] Integrate real-time log ingestion into the main loop.
-- [x] Automated CI/CD verification via GitHub Actions.
-- [x] Support for multi-file log watching in `.gemini/logs/`.
+- [x] Cover watcher behavior with Vitest.
+- [x] Support currently discovered `.log` files in the watched directory.
+- [ ] Replace shell/tail behavior with a portable watcher before standalone binary release.
 
-## 🛠️ Phase 2: The Negotiator (Next)
-**Goal:** Add human-in-the-loop validation for discovered rules.
-- [ ] Implement interactive CLI prompts (e.g., using `inquirer`).
-- [ ] Allow users to edit the "lesson" before it is codified.
-- [ ] Support "Ignore" patterns to prevent noise.
-- [ ] Command-line flags to run in "Auto-mode" (no prompts) or "Strict-mode" (always prompt).
+## Phase 2: Ledger & Tiered Injection - Core Complete, CLI Deferred
 
-## 🚀 Phase 3: Distribution & Hardening
-**Goal:** Make Context-Sieve ready for the global developer community.
-- [ ] Add `npm publish` workflow to GitHub Actions.
-- [ ] Support for standalone binary releases (macOS/Linux/Windows).
-- [ ] Improved log parsing (Regex-based) for different agent frameworks.
-- [ ] Refined `.gemini_context` formatting for optimal token usage.
+**Goal:** Store discovered rules durably and expose proposed vs approved context separately.
 
-## 🧠 Phase 4: The Shared Memory (Future)
-**Goal:** Cross-project context and organizational sync.
+- [x] Implement JSONL `Ledger` storage.
+- [x] Support `pending`, `approved`, and `rejected` statuses.
+- [x] Render Verified Invariants and Proposed Lessons from the ledger.
+- [x] Persist local project memory under `.sieve/memory.jsonl`.
+- [ ] Implement `context-sieve review` CLI.
+- [ ] Add edit/approve/reject review flow.
+- [ ] Watch ledger changes and rehydrate context after external status updates.
+- [ ] Add ignore/noise suppression rules.
+
+## Phase 3: Messenger Loopback - Complete With Known Gap
+
+**Goal:** Replace placeholder rules with semantic lessons extracted from the active agent session.
+
+- [x] Implement `SieveEngine` state machine.
+- [x] Fix sticky `AWAITING_REFLECTION` failure transition.
+- [x] Add ephemeral reflection prompt support in `Injector`.
+- [x] Implement stateful `Messenger` request tracking.
+- [x] Integrate `SIEVE_RULE:` extraction into daemon loop.
+- [ ] Add timeout/expiry handling for ignored reflection prompts.
+
+## Phase 4: Adapter & Distribution Hardening - Current
+
+**Goal:** Make Context-Sieve provider-neutral and independently releasable.
+
+- [x] Define config schema for log sources, context targets, ledger path, and mode.
+- [x] Add log-source boundary with provider-neutral defaults and explicit legacy Gemini config.
+- [x] Add `ContextTarget` boundary for `.sieve/context.md`, safe managed-block targets such as `AGENTS.md`, and legacy `.gemini_context`.
+- [x] Refactor `src/sieve/index.ts` away from hardcoded `.gemini/logs/`.
+- [x] Refactor `src/sieve/injector.ts` away from `.gemini_context` as the default product target.
+- [x] Add Codex/OpenCode-compatible tests for default context hydration.
+- [ ] Add CLI/config ergonomics for selecting default vs legacy profiles.
+- [ ] Add checked-in GitHub Actions CI for this dedicated repo.
+- [ ] Add npm publish and standalone binary release workflow.
+
+## Phase 5: Shared Memory - Future
+
+**Goal:** Support cross-project and organizational context memory.
+
 - [ ] Sync local memory with `~/.sieve/global.json` persona.
-- [ ] Organization-level "Sieve Hub" (Shared architectural invariants across projects).
-- [ ] Visual dashboard for project "Context Health."
+- [ ] Add organization-level Sieve Hub for shared architectural invariants.
+- [ ] Add visual dashboard for project context health.

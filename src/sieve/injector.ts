@@ -1,6 +1,29 @@
-import fs from 'fs';
-import path from 'path';
 import { LedgerEntry } from './ledger';
+import { createDefaultConfig } from './config';
+import {
+  ContextTargetConfig,
+  hydrateContextTargets,
+} from './contextTarget';
+
+type TargetArg = string | ContextTargetConfig | ContextTargetConfig[];
+
+function normalizeTargets(target?: TargetArg): ContextTargetConfig[] {
+  if (!target) {
+    return createDefaultConfig().contextTargets;
+  }
+
+  if (typeof target === 'string') {
+    return [
+      {
+        path: target,
+        strategy: 'replace',
+        legacy: target.includes('gemini'),
+      },
+    ];
+  }
+
+  return Array.isArray(target) ? target : [target];
+}
 
 export class Injector {
   private static reflectionPrompt: string | null = null;
@@ -8,12 +31,11 @@ export class Injector {
   /**
    * @deprecated Use injectFromLedger instead
    */
-  static inject(rules: string[], targetFile = '.gemini_context') {
+  static inject(rules: string[], target?: TargetArg) {
     const header = '### CONTEXT-SIEVE: ACTIVE PROJECT INVARIANTS\n';
     const content = header + rules.map(r => `- ${r}`).join('\n');
-    
-    const targetPath = path.resolve(process.cwd(), targetFile);
-    fs.writeFileSync(targetPath, content);
+
+    hydrateContextTargets(normalizeTargets(target), content);
   }
 
   static setReflectionPrompt(prompt: string) {
@@ -24,7 +46,11 @@ export class Injector {
     this.reflectionPrompt = null;
   }
 
-  static injectFromLedger(entries: LedgerEntry[], targetFile = '.gemini_context') {
+  static injectFromLedger(entries: LedgerEntry[], target?: TargetArg) {
+    hydrateContextTargets(normalizeTargets(target), this.renderFromLedger(entries));
+  }
+
+  static renderFromLedger(entries: LedgerEntry[]) {
     const approved = entries.filter((e) => e.status === 'approved');
     const pending = entries.filter((e) => e.status === 'pending');
 
@@ -44,9 +70,6 @@ export class Injector {
       sections.push(`### 💭 Reflection Prompt\n${this.reflectionPrompt}`);
     }
 
-    const content = sections.join('\n\n') + '\n';
-    
-    const targetPath = path.resolve(process.cwd(), targetFile);
-    fs.writeFileSync(targetPath, content);
+    return sections.join('\n\n') + '\n';
   }
 }

@@ -1,7 +1,7 @@
 # Design Specification: Context-Sieve Repository Setup
 
 **Date:** 2026-04-26
-**Status:** Approved
+**Status:** Historical. The repository setup exists; current docs intentionally move the product away from Gemini-specific defaults.
 **Topic:** Professionalize the context-sieve repository for open source.
 
 ## 1. Goal

@@ -1,5 +1,7 @@
 # Context-Sieve Phase 1: Live Log Tailing Implementation Plan
 
+**Status:** Implemented as legacy log tailing. Phase 4 should replace hardcoded Gemini paths with provider-neutral log source adapters.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Transform Context-Sieve into a live daemon that ingests real-time log data from `.gemini/logs/` using native `tail -f`.

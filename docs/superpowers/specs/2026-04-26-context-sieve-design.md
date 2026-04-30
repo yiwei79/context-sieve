@@ -1,7 +1,9 @@
 # Design Specification: Context-Sieve (The Daemon Sentinel)
 
+**Status:** Historical. This document describes the original Gemini-shaped product concept; current work should follow `STATE.md`, `ROADMAP.md`, and `TODO.md`.
+
 **Date:** 2026-04-26
-**Status:** Approved
+**Original Status:** Approved
 **Topic:** Modular Context Sentinel for AI Agents
 
 ## 1. Problem Statement

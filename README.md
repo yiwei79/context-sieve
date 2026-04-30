@@ -1,6 +1,5 @@
 # Context-Sieve 🧠
 
-[![Sieve CI](https://github.com/yiwei79/context-sieve/actions/workflows/sieve-ci.yml/badge.svg)](https://github.com/yiwei79/context-sieve/actions/workflows/sieve-ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 > A background sentinel that captures "Aha!" moments from your AI agent sessions and turns them into permanent architectural rules.
@@ -13,6 +12,8 @@ When building with AI agents, they often repeat the same mistakes. You might fix
 1. **Capture:** It watches configured agent logs and source files.
 2. **Sieve:** It detects "Success-after-Failure" arcs (e.g., an agent fails a test, realizes the bug, and fixes it).
 3. **Hydrate:** It extracts the "Lesson" and auto-injects it into a high-signal context target such as `AGENTS.md`, `.sieve/context.md`, or a legacy `.gemini_context` file.
+
+Current implementation note: v0.1.0 now defaults to `.sieve/logs` and `.sieve/context.md`. Legacy Gemini paths are available through explicit config.
 
 The next agent that wakes up instantly reads:
 > *Rule #1: Always use `connectSafe()` in Auth to prevent V03 race conditions.*
@@ -30,12 +31,42 @@ Run the daemon in the background of your project:
 context-sieve
 ```
 
+### Configuration
+By default, Context-Sieve uses provider-neutral paths:
+- Logs: `.sieve/logs`
+- Context target: `.sieve/context.md`
+- Ledger: `.sieve/memory.jsonl`
+
+To target a compatibility file such as `AGENTS.md`, add `.sieve/config.json`:
+
+```json
+{
+  "contextTargets": [
+    { "path": "AGENTS.md", "strategy": "managed-block" }
+  ]
+}
+```
+
+To use legacy Gemini logs/context explicitly:
+
+```json
+{
+  "logSources": [
+    { "type": "tail", "path": ".gemini/logs", "legacy": true }
+  ],
+  "contextTargets": [
+    { "path": ".gemini_context", "strategy": "replace", "legacy": true }
+  ]
+}
+```
+
 *Note: The project is currently in the Incubator Phase (v0.1.0). The CLI and daemon logic are actively being hardened.*
 
 ## Architecture
 - **The Engine:** Stream-processes logs to find semantic breakthroughs.
 - **The Adapters:** Agent log and context targets should be provider-neutral. Gemini support is a legacy adapter, not the product identity.
 - **The Ledger:** Uses a Hybrid model. Project-specific traps stay in `.sieve/memory.jsonl`, while your personal developer persona stays in `~/.sieve/global.json`.
+- **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
 
 ## License
 MIT

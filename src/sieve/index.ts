@@ -1,33 +1,34 @@
 #!/usr/bin/env node
 import { SieveEngine } from './processor';
 import { Injector } from './injector';
-import { Watcher } from './watcher';
 import { Messenger } from './messenger';
 import { Ledger } from './ledger';
+import { loadConfig } from './config';
+import { createLogSource } from './logSource';
 import chalk from 'chalk';
-import path from 'path';
 
 console.log(chalk.blue('Context-Sieve Daemon Started...'));
 
+const config = loadConfig();
 const engine = new SieveEngine();
-const ledger = new Ledger('.sieve/memory.jsonl');
+const ledger = new Ledger(config.ledgerPath);
 
 const messenger = new Messenger((rule, id) => {
   console.log(chalk.green(`✔ RULE EXTRACTED [${id}]: ${rule}`));
   ledger.updateRule(id, rule, 'approved');
-  Injector.injectFromLedger(ledger.getAll());
+  Injector.injectFromLedger(ledger.getAll(), config.contextTargets);
   Injector.clearReflectionPrompt();
   engine.reset();
   console.log(chalk.yellow(`✔ Injected updated rules and cleared prompt.`));
 });
 
-// Use .gemini/logs in the current working directory
-const logDir = path.resolve(process.cwd(), '.gemini/logs');
-const watcher = new Watcher(logDir);
+const logSources = config.logSources.map(createLogSource);
 
-console.log(chalk.gray(`Watching logs in: ${logDir}`));
+for (const source of logSources) {
+  console.log(chalk.gray(`Watching logs in: ${source.description}`));
+}
 
-watcher.start((line) => {
+const handleLine = (line: string) => {
   console.log(chalk.gray(`[LOG]: ${line}`));
   
   // 1. Pass every line to messenger for rule extraction detection
@@ -46,20 +47,28 @@ watcher.start((line) => {
     
     // Update ephemeral block with the prompt
     Injector.setReflectionPrompt(messenger.getPrompt(entry.id));
-    Injector.injectFromLedger(ledger.getAll());
+    Injector.injectFromLedger(ledger.getAll(), config.contextTargets);
     
     console.log(chalk.yellow(`✔ Reflection requested [ID: ${entry.id}] and prompt injected.`));
   }
-});
+};
+
+for (const source of logSources) {
+  source.start(handleLine);
+}
 
 // Ensure cleanup on exit
 process.on('SIGINT', () => {
   console.log(chalk.blue('\nContext-Sieve Daemon Stopping...'));
-  watcher.stop();
+  for (const source of logSources) {
+    source.stop();
+  }
   process.exit();
 });
 
 process.on('SIGTERM', () => {
-  watcher.stop();
+  for (const source of logSources) {
+    source.stop();
+  }
   process.exit();
 });

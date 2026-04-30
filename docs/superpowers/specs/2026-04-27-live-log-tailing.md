@@ -1,11 +1,14 @@
 # Design Specification: Context-Sieve Phase 1 - Live Log Tailing
 
 **Date:** 2026-04-27
-**Status:** Approved
+**Status:** Implemented as legacy log tailing
 **Topic:** Implementing real-time log ingestion for the Context-Sieve daemon.
 
 ## 1. Goal
 Transition the Context-Sieve from a mock simulation to a functional background daemon that ingests real-time logs from the `.gemini/logs/` directory using native macOS/Unix tools.
+
+## 0. Reconciliation Note
+The watcher exists and is tested. The `.gemini/logs/` path is now a legacy default and should be moved behind a provider-neutral log source adapter in Phase 4.
 
 ## 2. Architecture: The Watcher Component
 A new `Watcher` class will be responsible for managing the log stream.

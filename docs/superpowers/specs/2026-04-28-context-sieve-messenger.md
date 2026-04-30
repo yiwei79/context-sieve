@@ -1,11 +1,14 @@
 # Design Specification: Context-Sieve Phase 3 (The Messenger)
 
 **Date:** 2026-04-28
-**Status:** Draft
+**Status:** Implemented with known timeout gap
 **Topic:** Intelligent rule extraction via Loopback Prompting
 
 ## 1. Goal
 Transition from generic rule placeholders to high-signal, semantic lessons by prompting the active AI agent to summarize its own breakthroughs.
+
+## 0. Reconciliation Note
+The core Messenger loop is implemented in `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, and `src/sieve/index.ts`. The remaining gap from this spec is graceful timeout/expiry if the agent ignores the reflection prompt.
 
 ## 2. Architecture: Loopback Prompting
 The Messenger acts as a stateful coordinator between the `SieveEngine` (detection) and the `Injector` (intervention).

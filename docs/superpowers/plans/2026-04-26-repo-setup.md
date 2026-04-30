@@ -1,5 +1,7 @@
 # Context-Sieve Repository Setup Implementation Plan
 
+**Status:** Historical. The repository has product docs and package metadata; future setup work should follow `STATE.md`, `ROADMAP.md`, and `TODO.md` instead of this original Gemini-shaped setup plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Provide professional, hybrid "Product + Developer" documentation, configuration, and licensing for the public repo.

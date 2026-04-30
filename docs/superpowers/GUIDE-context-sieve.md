@@ -19,19 +19,23 @@ npm install
 ```
 
 ## 3. Running the Sentinel
-To start the daemon (currently in simulation mode for demonstration):
+To start the daemon in the current implementation:
 
 ```bash
 npm run dev
 ```
 
 ### What happens?
-- The **SieveEngine** begins watching your log stream.
-- It detects the breakthrough (the "Arc").
-- The **Injector** automatically creates or updates `.gemini_context`.
+- The **Watcher** tails the current log source. Today this defaults to `.sieve/logs`.
+- The **SieveEngine** detects the breakthrough arc.
+- The **Messenger** injects a reflection prompt and waits for `SIEVE_RULE: <lesson>`.
+- The **Ledger** stores the extracted lesson.
+- The **Injector** hydrates the current context target. Today this defaults to `.sieve/context.md`; `AGENTS.md` can be used with a managed block, and `.gemini_context` is available as a legacy target.
 
 ## 4. How it prevents Context Rot
-The next time you (or another agent) start a session in this workspace, the AI will automatically read the `.gemini_context` file. It will see:
+The next time you (or another agent) start a session in this workspace, the AI reads the configured high-signal context target. The provider-neutral default is `.sieve/context.md`; `AGENTS.md` is safe when configured with the managed-block strategy.
+
+Example hydrated context:
 
 ```markdown
 ### CONTEXT-SIEVE: ACTIVE PROJECT INVARIANTS
@@ -44,9 +48,11 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/processor.ts`: The logic that detects the breakthrough arcs.
 - `src/sieve/ledger.ts`: The hybrid storage for rules.
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
+- `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.
+- `src/sieve/watcher.ts`: The log tailing implementation.
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **Distribution Hardening:** Improve packaging and standalone release paths.
-- **Parser Coverage:** Support more agent log formats beyond Gemini-style logs.
-- **Ledger Performance:** Keep project and global memory fast as histories grow.
+- **CLI Ergonomics:** Add commands or flags for selecting default vs legacy profiles without editing config by hand.
+- **Codex/OpenCode Compatibility:** Prefer `.sieve/context.md` or `AGENTS.md` managed blocks for new context hydration while preserving Gemini support as a legacy adapter.
+- **Distribution Hardening:** Add checked-in CI/release workflows and standalone release paths.
