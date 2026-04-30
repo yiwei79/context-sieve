@@ -20,11 +20,18 @@
   "bin": {
     "context-sieve": "dist/sieve/index.js"
   },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "vitest run",
     "dev": "ts-node src/sieve/index.ts",
     "harness": "ts-node src/sieve/harness.ts",
     "build": "rimraf dist && tsc",
+    "prepack": "npm run build",
+    "smoke:package": "node scripts/package-smoke.js",
     "start": "node dist/sieve/index.js"
   },
   "dependencies": {

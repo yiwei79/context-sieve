@@ -17,6 +17,7 @@ npm install
 npm run harness
 npm test
 npm run build
+npm run smoke:package
 ```
 
 ## Source Map
@@ -25,6 +26,7 @@ npm run build
 | --- | --- |
 | CLI entry | `src/sieve/index.ts` |
 | CLI commands | `src/sieve/cli.ts` |
+| Package smoke | `scripts/package-smoke.js` |
 | Status diagnostics | `src/sieve/status.ts` |
 | Daemon runtime | `src/sieve/daemon.ts` |
 | Product harness | `src/sieve/harness.ts` |

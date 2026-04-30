@@ -44,6 +44,12 @@ To verify the product contract without real watchers or external agents:
 npm run harness
 ```
 
+To verify the npm package boundary and built CLI:
+
+```bash
+npm run smoke:package
+```
+
 To review pending lessons:
 
 ```bash
@@ -83,6 +89,7 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 ## 5. File Map
 - `src/sieve/processor.ts`: The logic that detects the breakthrough arcs.
 - `src/sieve/status.ts`: Read-only project health diagnostics.
+- `scripts/package-smoke.js`: npm tarball and built CLI smoke gate.
 - `src/sieve/ledger.ts`: The hybrid storage for rules.
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.

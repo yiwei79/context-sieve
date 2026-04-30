@@ -17,6 +17,7 @@ Last reconciled: 2026-05-01.
 - [x] Replace shell `tail` watcher with Node-native portable watcher.
 - [x] Harden ledger integrity with schema/version metadata and safer writes.
 - [x] Add `context-sieve status` for config, ledger, and context target health.
+- [x] Add npm package smoke gate for tarball contents and built CLI.
 - [ ] Add npm publish and standalone binary release workflow.
 
 ## Deferred Phase 2/3 Hardening
