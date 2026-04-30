@@ -54,7 +54,7 @@ Last reconciled: 2026-05-01.
 - [x] Add deterministic product harness for context-governance scenarios.
 - [x] Add checked-in GitHub Actions CI for this dedicated repo.
 - [x] Add Node-native portable watcher with per-file offset tracking.
-- [x] Add npm package smoke gate for tarball contents and built CLI.
+- [x] Add npm package smoke gates for tarball contents, built CLI, and local install.
 - [ ] Add npm publish and standalone binary release workflow.
 
 ## Phase 5: Shared Memory - Future

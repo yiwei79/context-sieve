@@ -32,6 +32,7 @@
     "build": "rimraf dist && tsc",
     "prepack": "npm run build",
     "smoke:package": "node scripts/package-smoke.js",
+    "smoke:install": "node scripts/install-smoke.js",
     "start": "node dist/sieve/index.js"
   },
   "dependencies": {

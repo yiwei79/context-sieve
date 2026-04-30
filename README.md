@@ -41,6 +41,7 @@ Verify the npm package boundary and built CLI:
 
 ```bash
 npm run smoke:package
+npm run smoke:install
 ```
 
 Initialize a config profile without hand-editing JSON:
@@ -117,7 +118,7 @@ This writes:
 - **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
 - **The Review CLI:** Lets humans edit, approve, or reject pending lessons before they become verified invariants.
 - **The Status CLI:** Reports config, log source, ledger, and context target health without mutating project files.
-- **The Package Smoke Gate:** Verifies the npm tarball boundary and built CLI before publish automation.
+- **The Package Smoke Gates:** Verify the npm tarball boundary, built CLI, and local tarball install before publish automation.
 - **The Harness:** Runs deterministic product-contract scenarios without real watchers or external agents.
 
 ## License

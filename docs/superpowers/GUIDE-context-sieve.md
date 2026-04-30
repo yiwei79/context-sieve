@@ -48,6 +48,7 @@ To verify the npm package boundary and built CLI:
 
 ```bash
 npm run smoke:package
+npm run smoke:install
 ```
 
 To review pending lessons:
@@ -90,6 +91,7 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/processor.ts`: The logic that detects the breakthrough arcs.
 - `src/sieve/status.ts`: Read-only project health diagnostics.
 - `scripts/package-smoke.js`: npm tarball and built CLI smoke gate.
+- `scripts/install-smoke.js`: local tarball install smoke gate.
 - `src/sieve/ledger.ts`: The hybrid storage for rules.
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.

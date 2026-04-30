@@ -14,16 +14,19 @@ The initial `npm pack --dry-run --json` package contained source files, tests, d
 - Added `prepack` so npm packing builds `dist/` first.
 - Excluded tests and product harness sources from `tsc` build output.
 - Added `scripts/package-smoke.js` and `npm run smoke:package`.
+- Added `scripts/install-smoke.js` and `npm run smoke:install`.
 - Package smoke verifies required package files, rejects source/docs/CI/test artifacts, checks the CLI shebang, and runs built `context-sieve status` from a temp workspace.
-- Added package smoke to GitHub Actions CI after build.
+- Install smoke packs the tarball, installs it into a temp project, and runs `context-sieve status` from the installed bin.
+- Added package and install smoke to GitHub Actions CI after build.
 
 ## Verification
 
 - `npm run smoke:package`
+- `npm run smoke:install`
 - `npm run harness`
 - `npm test`
 - `npm run build`
 
 ## Next Release Step
 
-Add publish/release automation only after this package smoke gate is passing locally and remotely.
+Add publish/release automation only after these smoke gates are passing locally and remotely.

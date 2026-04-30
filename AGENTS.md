@@ -25,4 +25,5 @@ npm run harness
 npm test
 npm run build
 npm run smoke:package
+npm run smoke:install
 ```

@@ -34,3 +34,6 @@ jobs:
 
       - name: Smoke package
         run: npm run smoke:package
+
+      - name: Smoke install
+        run: npm run smoke:install

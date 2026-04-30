@@ -9,7 +9,7 @@ Last reconciled: 2026-05-01.
 - **Phase:** Phase 4: Adapter & Distribution Hardening.
 - **Environment:** Dedicated product repository (`yiwei79/context-sieve`) nested locally inside `FunProjects`.
 - **Current Branch:** `main`.
-- **Verification:** GREEN locally with `npm run harness`, `npm test`, `npm run build`, and `npm run smoke:package`.
+- **Verification:** GREEN locally with `npm run harness`, `npm test`, `npm run build`, `npm run smoke:package`, and `npm run smoke:install`.
 - **Repo Hygiene:** `node_modules/` is no longer tracked; local install remains on disk and `.gitignore` excludes generated state.
 
 ## Completed Milestones
@@ -76,7 +76,8 @@ Last reconciled: 2026-05-01.
    - Added package `files` allowlist and `prepack` build hook.
    - Excluded tests and harness sources from TypeScript build output.
    - Added `scripts/package-smoke.js` and `npm run smoke:package` to verify tarball contents and built CLI behavior.
-   - Added package smoke to GitHub Actions CI.
+   - Added `scripts/install-smoke.js` and `npm run smoke:install` to install the packed tarball in a temp project and run `context-sieve status` from the installed bin.
+   - Added package and install smoke to GitHub Actions CI.
 
 ## Active Phase 4 Boundary
 
@@ -93,13 +94,13 @@ Legacy Gemini support is available through explicit config, not default product 
 
 Remaining priority order:
 
-1. Add npm publish and standalone binary release automation.
+1. Add npm publish workflow/manual release checklist.
 2. Watch ledger changes and rehydrate context after external status updates.
 3. Improve review/status formatting and config validation UX.
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/status.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `src/sieve/watcher.ts`, `scripts/package-smoke.js`, `docs/superpowers/specs/2026-05-01-context-governance.md`, `docs/superpowers/plans/2026-05-01-ledger-integrity-hardening.md`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/status.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `src/sieve/watcher.ts`, `scripts/package-smoke.js`, `scripts/install-smoke.js`, `docs/superpowers/specs/2026-05-01-context-governance.md`, `docs/superpowers/plans/2026-05-01-ledger-integrity-hardening.md`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.
