@@ -16,7 +16,7 @@ Last reconciled: 2026-05-01.
 
 1. **Phase 1: Live Log Tailing**
    - Implemented `Watcher` using native `tail -f`.
-   - Main loop ingests real-time data from a configured directory, currently hardcoded to legacy `.gemini/logs/` in `src/sieve/index.ts`.
+   - Main loop ingests real-time data from configured log sources; the provider-neutral default is `.sieve/logs`.
    - Watcher behavior is covered by `src/sieve/watcher.test.ts`.
 2. **Phase 2: Ledger & Tiered Injection**
    - Implemented `Ledger` JSONL storage for `pending`, `approved`, and `rejected` rules.
@@ -41,6 +41,10 @@ Last reconciled: 2026-05-01.
    - Refactored `src/sieve/index.ts` to use configured log sources instead of hardcoded `.gemini/logs/`.
    - Refactored `src/sieve/injector.ts` to hydrate configured context targets instead of defaulting to `.gemini_context`.
    - Added tests proving default config does not depend on Gemini paths and that `AGENTS.md` can be updated safely via managed block.
+6. **Phase 4 CLI/Profile Ergonomics**
+   - Added `src/sieve/cli.ts` with `context-sieve init --profile default` and `context-sieve init --profile legacy-gemini`.
+   - Added runtime `context-sieve --profile legacy-gemini` override for one-off legacy runs.
+   - Added `src/sieve/daemon.ts` so CLI parsing can be tested without starting file watchers.
 
 ## Active Phase 4 Boundary
 
@@ -56,15 +60,14 @@ Legacy Gemini support is available through explicit config, not default product 
 
 Remaining priority order:
 
-1. Add CLI/config ergonomics for selecting default vs legacy profiles without editing code.
-2. Add reflection prompt timeout/expiry handling.
-3. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
-4. Add checked-in CI/release automation for the dedicated repo.
-5. Replace shell/tail behavior with a portable watcher before standalone binary release.
+1. Add reflection prompt timeout/expiry handling.
+2. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
+3. Add checked-in CI/release automation for the dedicated repo.
+4. Replace shell/tail behavior with a portable watcher before standalone binary release.
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

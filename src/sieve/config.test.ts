@@ -5,7 +5,9 @@ import path from 'path';
 import {
   createDefaultConfig,
   createLegacyGeminiConfig,
+  createProfileConfig,
   loadConfig,
+  writeProfileConfig,
 } from './config';
 
 describe('Sieve config', () => {
@@ -76,6 +78,30 @@ describe('Sieve config', () => {
       path: path.join(cwd, 'AGENTS.md'),
       strategy: 'managed-block',
       legacy: false,
+    });
+  });
+
+  it('loads a named profile without requiring a config file', () => {
+    const cwd = path.join(os.tmpdir(), 'context-sieve-profile');
+    const config = loadConfig(cwd, { profile: 'legacy-gemini' });
+
+    expect(config).toEqual(createLegacyGeminiConfig(cwd));
+  });
+
+  it('writes a named profile config using project-relative paths', () => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'context-sieve-write-config-'));
+    tempDirs.push(cwd);
+
+    const result = writeProfileConfig('legacy-gemini', cwd);
+
+    expect(result.config).toEqual(createProfileConfig('legacy-gemini', cwd));
+    expect(result.configPath).toBe(path.join(cwd, '.sieve/config.json'));
+
+    const raw = JSON.parse(fs.readFileSync(result.configPath, 'utf-8'));
+    expect(raw).toMatchObject({
+      ledgerPath: '.sieve/memory.jsonl',
+      logSources: [{ type: 'tail', path: '.gemini/logs', legacy: true }],
+      contextTargets: [{ path: '.gemini_context', strategy: 'replace', legacy: true }],
     });
   });
 });

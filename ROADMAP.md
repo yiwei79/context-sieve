@@ -48,7 +48,7 @@ Last reconciled: 2026-05-01.
 - [x] Refactor `src/sieve/index.ts` away from hardcoded `.gemini/logs/`.
 - [x] Refactor `src/sieve/injector.ts` away from `.gemini_context` as the default product target.
 - [x] Add Codex/OpenCode-compatible tests for default context hydration.
-- [ ] Add CLI/config ergonomics for selecting default vs legacy profiles.
+- [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
 - [ ] Add checked-in GitHub Actions CI for this dedicated repo.
 - [ ] Add npm publish and standalone binary release workflow.
 

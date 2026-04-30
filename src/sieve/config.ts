@@ -4,6 +4,7 @@ import type { ContextTargetConfig } from './contextTarget';
 import type { LogSourceConfig } from './logSource';
 
 export type SieveMode = 'auto' | 'strict';
+export type SieveProfile = 'default' | 'legacy-gemini';
 
 export interface SieveConfig {
   mode: SieveMode;
@@ -19,16 +20,25 @@ interface RawSieveConfig {
   contextTargets?: Array<Partial<ContextTargetConfig> & { path: string }>;
 }
 
+export interface LoadConfigOptions {
+  profile?: SieveProfile;
+}
+
+export interface WriteProfileConfigResult {
+  configPath: string;
+  config: SieveConfig;
+}
+
 function resolveFromCwd(cwd: string, value: string) {
   return path.isAbsolute(value) ? value : path.join(cwd, value);
 }
 
 function normalizeConfig(raw: RawSieveConfig, cwd: string): SieveConfig {
-  const defaults = createDefaultConfig(cwd);
+  const defaults = createRawDefaultConfig();
 
   return {
     mode: raw.mode ?? defaults.mode,
-    ledgerPath: raw.ledgerPath ? resolveFromCwd(cwd, raw.ledgerPath) : defaults.ledgerPath,
+    ledgerPath: resolveFromCwd(cwd, raw.ledgerPath ?? defaults.ledgerPath),
     logSources: (raw.logSources ?? defaults.logSources).map((source) => ({
       type: source.type ?? 'tail',
       path: resolveFromCwd(cwd, source.path),
@@ -42,49 +52,88 @@ function normalizeConfig(raw: RawSieveConfig, cwd: string): SieveConfig {
   };
 }
 
-export function createDefaultConfig(cwd = process.cwd()): SieveConfig {
+function createRawDefaultConfig(): Required<RawSieveConfig> {
   return {
     mode: 'auto',
-    ledgerPath: path.join(cwd, '.sieve/memory.jsonl'),
+    ledgerPath: '.sieve/memory.jsonl',
     logSources: [
       {
         type: 'tail',
-        path: path.join(cwd, '.sieve/logs'),
+        path: '.sieve/logs',
         legacy: false,
       },
     ],
     contextTargets: [
       {
-        path: path.join(cwd, '.sieve/context.md'),
+        path: '.sieve/context.md',
         strategy: 'replace',
         legacy: false,
       },
     ],
   };
+}
+
+function createRawLegacyGeminiConfig(): Required<RawSieveConfig> {
+  return {
+    mode: 'auto',
+    ledgerPath: '.sieve/memory.jsonl',
+    logSources: [
+      {
+        type: 'tail',
+        path: '.gemini/logs',
+        legacy: true,
+      },
+    ],
+    contextTargets: [
+      {
+        path: '.gemini_context',
+        strategy: 'replace',
+        legacy: true,
+      },
+    ],
+  };
+}
+
+function createRawProfileConfig(profile: SieveProfile): Required<RawSieveConfig> {
+  if (profile === 'legacy-gemini') {
+    return createRawLegacyGeminiConfig();
+  }
+
+  return createRawDefaultConfig();
+}
+
+export function createDefaultConfig(cwd = process.cwd()): SieveConfig {
+  return normalizeConfig(createRawDefaultConfig(), cwd);
 }
 
 export function createLegacyGeminiConfig(cwd = process.cwd()): SieveConfig {
+  return normalizeConfig(createRawLegacyGeminiConfig(), cwd);
+}
+
+export function createProfileConfig(profile: SieveProfile, cwd = process.cwd()): SieveConfig {
+  return normalizeConfig(createRawProfileConfig(profile), cwd);
+}
+
+export function writeProfileConfig(profile: SieveProfile, cwd = process.cwd()): WriteProfileConfigResult {
+  const configPath = path.join(cwd, '.sieve/config.json');
+  const configDir = path.dirname(configPath);
+  if (!fs.existsSync(configDir)) {
+    fs.mkdirSync(configDir, { recursive: true });
+  }
+
+  fs.writeFileSync(configPath, `${JSON.stringify(createRawProfileConfig(profile), null, 2)}\n`);
+
   return {
-    mode: 'auto',
-    ledgerPath: path.join(cwd, '.sieve/memory.jsonl'),
-    logSources: [
-      {
-        type: 'tail',
-        path: path.join(cwd, '.gemini/logs'),
-        legacy: true,
-      },
-    ],
-    contextTargets: [
-      {
-        path: path.join(cwd, '.gemini_context'),
-        strategy: 'replace',
-        legacy: true,
-      },
-    ],
+    configPath,
+    config: createProfileConfig(profile, cwd),
   };
 }
 
-export function loadConfig(cwd = process.cwd()): SieveConfig {
+export function loadConfig(cwd = process.cwd(), options: LoadConfigOptions = {}): SieveConfig {
+  if (options.profile) {
+    return createProfileConfig(options.profile, cwd);
+  }
+
   const configPath = path.join(cwd, '.sieve/config.json');
   if (!fs.existsSync(configPath)) {
     return createDefaultConfig(cwd);

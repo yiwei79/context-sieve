@@ -23,6 +23,8 @@ npm run build
 | Concern | Path |
 | --- | --- |
 | CLI entry | `src/sieve/index.ts` |
+| CLI commands | `src/sieve/cli.ts` |
+| Daemon runtime | `src/sieve/daemon.ts` |
 | Failure/success processing | `src/sieve/processor.ts` |
 | Persistent ledger | `src/sieve/ledger.ts` |
 | Context injection | `src/sieve/injector.ts` |

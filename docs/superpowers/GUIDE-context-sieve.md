@@ -25,6 +25,19 @@ To start the daemon in the current implementation:
 npm run dev
 ```
 
+To initialize a config profile:
+
+```bash
+context-sieve init --profile default
+context-sieve init --profile legacy-gemini
+```
+
+To run once with a profile override without writing config:
+
+```bash
+context-sieve --profile legacy-gemini
+```
+
 ### What happens?
 - The **Watcher** tails the current log source. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
@@ -53,6 +66,6 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **CLI Ergonomics:** Add commands or flags for selecting default vs legacy profiles without editing config by hand.
+- **Reflection Timeout:** Add graceful expiry when the active agent ignores a `SIEVE_RULE:` prompt.
 - **Codex/OpenCode Compatibility:** Prefer `.sieve/context.md` or `AGENTS.md` managed blocks for new context hydration while preserving Gemini support as a legacy adapter.
 - **Distribution Hardening:** Add checked-in CI/release workflows and standalone release paths.

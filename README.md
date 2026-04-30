@@ -31,6 +31,18 @@ Run the daemon in the background of your project:
 context-sieve
 ```
 
+Initialize a config profile without hand-editing JSON:
+
+```bash
+context-sieve init --profile default
+```
+
+Run once with a profile override without writing config:
+
+```bash
+context-sieve --profile legacy-gemini
+```
+
 ### Configuration
 By default, Context-Sieve uses provider-neutral paths:
 - Logs: `.sieve/logs`
@@ -48,6 +60,12 @@ To target a compatibility file such as `AGENTS.md`, add `.sieve/config.json`:
 ```
 
 To use legacy Gemini logs/context explicitly:
+
+```bash
+context-sieve init --profile legacy-gemini
+```
+
+This writes:
 
 ```json
 {
