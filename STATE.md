@@ -66,7 +66,12 @@ Last reconciled: 2026-05-01.
    - Missing and duplicated update IDs now fail explicitly.
 11. **Remote CI Validation**
    - Pushed through `6de6c2f` and validated GitHub Actions run `25194465303` successfully on `main`.
+   - Pushed through `0922646` and validated GitHub Actions run `25194728895` successfully on `main`.
    - Current CI annotation: GitHub reports Node.js 20 action runtime deprecation for `actions/checkout@v4` and `actions/setup-node@v4`; update actions when Node 24-compatible releases are available.
+12. **Status Diagnostics**
+   - Added `src/sieve/status.ts` and `context-sieve status` for read-only health reporting.
+   - Status reports config source/defaults, log source existence and `.log` counts, ledger counts/diagnostics, and context target writability/strategy.
+   - Hard status errors set a nonzero exit code; warnings do not.
 
 ## Active Phase 4 Boundary
 
@@ -85,11 +90,11 @@ Remaining priority order:
 
 1. Add npm publish and standalone binary release automation.
 2. Watch ledger changes and rehydrate context after external status updates.
-3. Add `context-sieve status` and clearer config/ledger validation UX.
+3. Improve review/status formatting and config validation UX.
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `src/sieve/watcher.ts`, `docs/superpowers/specs/2026-05-01-context-governance.md`, `docs/superpowers/plans/2026-05-01-ledger-integrity-hardening.md`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/status.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `src/sieve/watcher.ts`, `docs/superpowers/specs/2026-05-01-context-governance.md`, `docs/superpowers/plans/2026-05-01-ledger-integrity-hardening.md`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

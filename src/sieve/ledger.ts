@@ -28,24 +28,29 @@ interface LedgerRecord {
   entry: LedgerEntry | null;
 }
 
+interface LedgerOptions {
+  ensureDir?: boolean;
+}
+
 export class Ledger {
   private globalPath: string;
   private diagnostics: LedgerDiagnostic[] = [];
 
-  constructor(private localPath: string) {
+  constructor(private localPath: string, options: LedgerOptions = {}) {
     this.globalPath = path.join(os.homedir(), '.sieve', 'global.json');
-    const localDir = path.dirname(path.resolve(process.cwd(), localPath));
-    if (!fs.existsSync(localDir)) {
-      fs.mkdirSync(localDir, { recursive: true });
+    if (options.ensureDir ?? true) {
+      this.ensureLocalDir();
     }
   }
 
   saveLocal(rule: any) {
+    this.ensureLocalDir();
     const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
     fs.appendFileSync(absoluteLocalPath, JSON.stringify(rule) + '\n');
   }
 
   private writeLines(lines: string[]) {
+    this.ensureLocalDir();
     const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
     const tempPath = path.join(
       path.dirname(absoluteLocalPath),
@@ -211,6 +216,13 @@ export class Ledger {
 
   private addDiagnostic(line: number, message: string, content: string) {
     this.diagnostics.push({ line, message, content });
+  }
+
+  private ensureLocalDir() {
+    const localDir = path.dirname(path.resolve(process.cwd(), this.localPath));
+    if (!fs.existsSync(localDir)) {
+      fs.mkdirSync(localDir, { recursive: true });
+    }
   }
 }
 

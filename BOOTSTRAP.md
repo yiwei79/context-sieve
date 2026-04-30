@@ -25,6 +25,7 @@ npm run build
 | --- | --- |
 | CLI entry | `src/sieve/index.ts` |
 | CLI commands | `src/sieve/cli.ts` |
+| Status diagnostics | `src/sieve/status.ts` |
 | Daemon runtime | `src/sieve/daemon.ts` |
 | Product harness | `src/sieve/harness.ts` |
 | Context governance ADR | `docs/superpowers/specs/2026-05-01-context-governance.md` |

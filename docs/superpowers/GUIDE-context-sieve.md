@@ -53,12 +53,19 @@ context-sieve review approve <id>
 context-sieve review reject <id>
 ```
 
+To inspect project wiring:
+
+```bash
+context-sieve status
+```
+
 ### What happens?
 - The **Watcher** reads appended lines from the current log source with a portable Node-native file watcher. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
 - The **Messenger** injects a reflection prompt and waits for `SIEVE_RULE: <lesson>`.
 - The **Ledger** stores the extracted lesson as versioned JSONL and reports malformed lines during review.
 - The **Review CLI** lets humans edit, approve, or reject pending lessons.
+- The **Status CLI** reports project wiring and ledger health without mutating files.
 - The **Injector** hydrates the current context target. Today this defaults to `.sieve/context.md`; `AGENTS.md` can be used with a managed block, and `.gemini_context` is available as a legacy target.
 
 ## 4. How it prevents Context Rot
@@ -75,6 +82,7 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 
 ## 5. File Map
 - `src/sieve/processor.ts`: The logic that detects the breakthrough arcs.
+- `src/sieve/status.ts`: Read-only project health diagnostics.
 - `src/sieve/ledger.ts`: The hybrid storage for rules.
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.
@@ -87,4 +95,4 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 ## 6. Next Steps
 - **Distribution Hardening:** Add npm publish and standalone release paths.
 - **Ledger Reactivity:** Watch ledger updates and rehydrate context after external status changes.
-- **Status UX:** Add `context-sieve status` for config, ledger, and context target health.
+- **Status UX:** Improve review/status formatting and config validation UX.

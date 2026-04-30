@@ -16,6 +16,7 @@ Last reconciled: 2026-05-01.
 - [x] Add checked-in GitHub Actions CI for the dedicated repo.
 - [x] Replace shell `tail` watcher with Node-native portable watcher.
 - [x] Harden ledger integrity with schema/version metadata and safer writes.
+- [x] Add `context-sieve status` for config, ledger, and context target health.
 - [ ] Add npm publish and standalone binary release workflow.
 
 ## Deferred Phase 2/3 Hardening
@@ -23,7 +24,7 @@ Last reconciled: 2026-05-01.
 - [x] Implement `context-sieve review` CLI.
 - [x] Add edit/approve/reject flow for pending ledger entries.
 - [ ] Watch ledger updates and rehydrate context after external status changes.
-- [ ] Add `context-sieve status` for config, ledger, and context target health.
+- [ ] Improve review/status formatting and config validation UX.
 - [ ] Add ignore/noise suppression patterns.
 
 ## Completed

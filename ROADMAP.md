@@ -50,6 +50,7 @@ Last reconciled: 2026-05-01.
 - [x] Refactor `src/sieve/injector.ts` away from `.gemini_context` as the default product target.
 - [x] Add Codex/OpenCode-compatible tests for default context hydration.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
+- [x] Add `context-sieve status` diagnostics for project wiring.
 - [x] Add deterministic product harness for context-governance scenarios.
 - [x] Add checked-in GitHub Actions CI for this dedicated repo.
 - [x] Add Node-native portable watcher with per-file offset tracking.

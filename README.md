@@ -58,6 +58,12 @@ context-sieve review approve <id>
 context-sieve review reject <id>
 ```
 
+Check project wiring and health:
+
+```bash
+context-sieve status
+```
+
 ### Configuration
 By default, Context-Sieve uses provider-neutral paths:
 - Logs: `.sieve/logs`
@@ -104,6 +110,7 @@ This writes:
 - **The Ledger:** Stores versioned JSONL entries in `.sieve/memory.jsonl`, reports malformed lines, and atomically rewrites reviewed entries.
 - **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
 - **The Review CLI:** Lets humans edit, approve, or reject pending lessons before they become verified invariants.
+- **The Status CLI:** Reports config, log source, ledger, and context target health without mutating project files.
 - **The Harness:** Runs deterministic product-contract scenarios without real watchers or external agents.
 
 ## License

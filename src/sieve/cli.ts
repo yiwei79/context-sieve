@@ -9,10 +9,12 @@ import {
 import { DaemonHandle, startDaemon as defaultStartDaemon } from './daemon';
 import { Injector } from './injector';
 import { Ledger, LedgerDiagnostic, LedgerEntry } from './ledger';
+import { collectStatus, formatStatus } from './status';
 
 interface CliDependencies {
   cwd?: string;
   output?: (message: string) => void;
+  setExitCode?: (code: number) => void;
   startDaemon?: (config: SieveConfig) => DaemonHandle | void;
 }
 
@@ -77,6 +79,7 @@ function parseProfile(value?: string): SieveProfile | undefined {
 export function createCli(dependencies: CliDependencies = {}) {
   const cwd = dependencies.cwd ?? process.cwd();
   const output = dependencies.output ?? console.log;
+  const setExitCode = dependencies.setExitCode ?? ((code) => { process.exitCode = code; });
   const startDaemon = dependencies.startDaemon ?? defaultStartDaemon;
   const program = new Command();
 
@@ -101,6 +104,18 @@ export function createCli(dependencies: CliDependencies = {}) {
       const profile = parseProfile(selectedProfile) ?? 'default';
       const result = writeProfileConfig(profile, cwd);
       output(chalk.green(`Wrote ${profile} config to ${result.configPath}`));
+    });
+
+  program
+    .command('status')
+    .description('Report config, ledger, log source, and context target health.')
+    .action(() => {
+      const profile = parseProfile(program.opts().profile);
+      const report = collectStatus(cwd, { profile });
+      output(formatStatus(report));
+      if (report.summary.errors > 0) {
+        setExitCode(1);
+      }
     });
 
   const loadCliConfig = () => {

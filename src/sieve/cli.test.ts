@@ -52,6 +52,21 @@ describe('CLI config ergonomics', () => {
     expect(config.contextTargets[0].path).toBe(path.join(cwd, '.gemini_context'));
   });
 
+  it('prints status without starting the daemon', async () => {
+    const cwd = createTempProject('context-sieve-cli-status-');
+    const startDaemon = vi.fn();
+    const output = vi.fn();
+    const setExitCode = vi.fn();
+    const cli = createCli({ cwd, startDaemon, output, setExitCode });
+
+    await cli.parseAsync(['node', 'context-sieve', 'status']);
+
+    expect(startDaemon).not.toHaveBeenCalled();
+    expect(output).toHaveBeenCalledWith(expect.stringContaining('Context-Sieve Status'));
+    expect(output).toHaveBeenCalledWith(expect.stringContaining('Log Source'));
+    expect(setExitCode).not.toHaveBeenCalled();
+  });
+
   it('lists pending review entries without starting the daemon', async () => {
     const cwd = createTempProject('context-sieve-cli-review-list-');
     const entry = createLedger(cwd).add({ rule: 'Review provider-neutral context.' });
