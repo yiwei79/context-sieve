@@ -54,7 +54,7 @@ context-sieve review reject <id>
 ```
 
 ### What happens?
-- The **Watcher** tails the current log source. Today this defaults to `.sieve/logs`.
+- The **Watcher** reads appended lines from the current log source with a portable Node-native file watcher. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
 - The **Messenger** injects a reflection prompt and waits for `SIEVE_RULE: <lesson>`.
 - The **Ledger** stores the extracted lesson.
@@ -81,10 +81,10 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/daemon.ts`: The daemon loop and reflection expiry coordinator.
 - `src/sieve/harness.ts`: Deterministic product-contract scenarios.
 - `docs/superpowers/specs/2026-05-01-context-governance.md`: Current governance ADR.
-- `src/sieve/watcher.ts`: The log tailing implementation.
+- `src/sieve/watcher.ts`: The portable `.log` file watching implementation.
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
+- **Ledger Integrity:** Add schema/version metadata and safer writes.
 - **Distribution Hardening:** Add npm publish and standalone release paths.
 - **Ledger Reactivity:** Watch ledger updates and rehydrate context after external status changes.
-- **Watcher Portability:** Replace shell `tail` behavior before standalone binary release.

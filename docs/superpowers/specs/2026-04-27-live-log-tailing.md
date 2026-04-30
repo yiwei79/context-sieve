@@ -1,7 +1,7 @@
 # Design Specification: Context-Sieve Phase 1 - Live Log Tailing
 
 **Date:** 2026-04-27
-**Status:** Implemented as legacy log tailing
+**Status:** Historical. The shell `tail -f` design has been superseded by the portable Node-native watcher added on 2026-05-01.
 **Topic:** Implementing real-time log ingestion for the Context-Sieve daemon.
 
 ## 1. Goal

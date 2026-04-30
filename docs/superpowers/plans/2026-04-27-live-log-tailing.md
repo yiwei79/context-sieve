@@ -1,6 +1,6 @@
 # Context-Sieve Phase 1: Live Log Tailing Implementation Plan
 
-**Status:** Implemented as legacy log tailing. Phase 4 should replace hardcoded Gemini paths with provider-neutral log source adapters.
+**Status:** Historical. Phase 4 replaced hardcoded Gemini paths with provider-neutral log source adapters, and the shell `tail -f` implementation was superseded by the portable Node-native watcher on 2026-05-01.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

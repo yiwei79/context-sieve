@@ -8,11 +8,11 @@ Last reconciled: 2026-05-01.
 
 **Goal:** Transition from mock simulation to a functional background daemon.
 
-- [x] Implement `Watcher` class using native `tail -f`.
+- [x] Implement `Watcher` class for live `.log` ingestion.
 - [x] Integrate real-time log ingestion into the main loop.
 - [x] Cover watcher behavior with Vitest.
 - [x] Support currently discovered `.log` files in the watched directory.
-- [ ] Replace shell/tail behavior with a portable watcher before standalone binary release.
+- [x] Replace shell/tail behavior with a portable watcher before standalone binary release.
 
 ## Phase 2: Ledger & Tiered Injection - Core Complete, CLI Deferred
 
@@ -51,6 +51,7 @@ Last reconciled: 2026-05-01.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
 - [x] Add deterministic product harness for context-governance scenarios.
 - [x] Add checked-in GitHub Actions CI for this dedicated repo.
+- [x] Add Node-native portable watcher with per-file offset tracking.
 - [ ] Add npm publish and standalone binary release workflow.
 
 ## Phase 5: Shared Memory - Future

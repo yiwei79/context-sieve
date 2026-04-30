@@ -14,15 +14,15 @@ Last reconciled: 2026-05-01.
 
 ## Completed Milestones
 
-1. **Phase 1: Live Log Tailing**
-   - Implemented `Watcher` using native `tail -f`.
+1. **Phase 1: Live Log Watching**
+   - Implemented `Watcher` for live `.log` ingestion.
    - Main loop ingests real-time data from configured log sources; the provider-neutral default is `.sieve/logs`.
    - Watcher behavior is covered by `src/sieve/watcher.test.ts`.
 2. **Phase 2: Ledger & Tiered Injection**
    - Implemented `Ledger` JSONL storage for `pending`, `approved`, and `rejected` rules.
    - Added `Injector.injectFromLedger()` with Verified Invariants and Proposed Lessons sections.
    - Added project-local ledger defaulting to `.sieve/memory.jsonl`.
-   - **Not implemented yet:** `context-sieve review` CLI and ledger external-change watcher.
+   - **Not implemented yet:** ledger external-change watcher.
 3. **Phase 3: Messenger Loopback**
    - Implemented `SieveEngine` state machine: `IDLE -> FAILURE_DETECTED -> AWAITING_REFLECTION`.
    - Fixed global failure transition while awaiting reflection.
@@ -54,6 +54,10 @@ Last reconciled: 2026-05-01.
    - Added `.github/workflows/ci.yml` for `npm run harness`, `npm test`, and `npm run build`.
    - Added `context-sieve review` list/edit/approve/reject for pending ledger entries.
    - Review mutations rehydrate configured context targets from ledger state.
+9. **Phase 4 Portable Watcher**
+   - Replaced shell `tail -f` process spawning with a Node-native `chokidar` watcher.
+   - Existing log files start at EOF; new log files are read from creation.
+   - Per-file offsets and partial-line buffers prevent duplicate or partial-line emission.
 
 ## Active Phase 4 Boundary
 
@@ -61,7 +65,7 @@ The next product work is provider-neutral adapter hardening. Gemini behavior mus
 
 Current defaults:
 
-1. Logs: `.sieve/logs` via the `tail` log source adapter.
+1. Logs: `.sieve/logs` via a portable tail-like log source adapter.
 2. Context: `.sieve/context.md` with replace strategy.
 3. Ledger: `.sieve/memory.jsonl`.
 4. Reflection timeout: `300000` ms.
@@ -70,13 +74,13 @@ Legacy Gemini support is available through explicit config, not default product 
 
 Remaining priority order:
 
-1. Add npm publish and standalone binary release automation.
-2. Watch ledger changes and rehydrate context after external status updates.
-3. Replace shell/tail behavior with a portable watcher before standalone binary release.
+1. Harden ledger integrity with schema/version metadata and safer write behavior.
+2. Add npm publish and standalone binary release automation.
+3. Watch ledger changes and rehydrate context after external status updates.
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `docs/superpowers/specs/2026-05-01-context-governance.md`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `src/sieve/watcher.ts`, `docs/superpowers/specs/2026-05-01-context-governance.md`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

@@ -14,6 +14,8 @@ Last reconciled: 2026-05-01.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
 - [x] Add deterministic product harness for context-governance scenarios.
 - [x] Add checked-in GitHub Actions CI for the dedicated repo.
+- [x] Replace shell `tail` watcher with Node-native portable watcher.
+- [ ] Harden ledger integrity with schema/version metadata and safer writes.
 
 ## Deferred Phase 2/3 Hardening
 
@@ -33,4 +35,5 @@ Last reconciled: 2026-05-01.
 - [x] Add timeout/expiry handling for ignored reflection prompts.
 - [x] Add `npm run harness` product-contract verification.
 - [x] Add Context Governance ADR.
+- [x] Add standalone scalability hardening plan.
 - [x] Remove tracked `node_modules/` from the repo index.

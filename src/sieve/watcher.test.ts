@@ -1,45 +1,103 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Watcher } from './watcher';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 describe('Watcher', () => {
-  const logDir = path.resolve(__dirname, '../../test_logs');
-  const logFile = path.join(logDir, 'test.log');
+  let logDir: string;
+  let logFile: string;
 
   beforeEach(() => {
-    if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
-    if (fs.existsSync(logFile)) fs.unlinkSync(logFile);
+    logDir = fs.mkdtempSync(path.join(os.tmpdir(), 'context-sieve-watcher-'));
+    logFile = path.join(logDir, 'test.log');
     fs.writeFileSync(logFile, '');
   });
 
   afterEach(() => {
-    if (fs.existsSync(logFile)) fs.unlinkSync(logFile);
-    if (fs.existsSync(logDir)) {
-      try {
-        fs.rmdirSync(logDir);
-      } catch (e) {
-        // Directory might not be empty if other tests are running
-      }
-    }
+    fs.rmSync(logDir, { recursive: true, force: true });
   });
 
   it('should detect new lines appended to a file', async () => {
     const watcher = new Watcher(logDir);
     const onLine = vi.fn();
-    
+
     watcher.start(onLine);
-    
-    // Give tail a moment to start
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    // Simulate log write
     fs.appendFileSync(logFile, 'Test log line\n');
-    
-    // Wait for stream to process
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    expect(onLine).toHaveBeenCalledWith(expect.stringContaining('Test log line'));
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith(expect.stringContaining('Test log line'));
+    });
+
     watcher.stop();
-  }, 10000);
+  });
+
+  it('starts existing log files at the end of file', async () => {
+    fs.writeFileSync(logFile, 'Existing line\n');
+    const watcher = new Watcher(logDir);
+    const onLine = vi.fn();
+
+    watcher.start(onLine);
+    fs.appendFileSync(logFile, 'New line\n');
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith('New line');
+    });
+
+    expect(onLine).not.toHaveBeenCalledWith('Existing line');
+    watcher.stop();
+  });
+
+  it('reads newly created log files from the beginning', async () => {
+    const watcher = new Watcher(logDir);
+    const onLine = vi.fn();
+
+    watcher.start(onLine);
+    fs.writeFileSync(path.join(logDir, 'new.log'), 'Created line\n');
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith('Created line');
+    });
+
+    watcher.stop();
+  });
+
+  it('buffers partial lines until a newline is written', async () => {
+    const watcher = new Watcher(logDir);
+    const onLine = vi.fn();
+
+    watcher.start(onLine);
+    fs.appendFileSync(logFile, 'Partial');
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onLine).not.toHaveBeenCalled();
+
+    fs.appendFileSync(logFile, ' line\n');
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith('Partial line');
+    });
+
+    watcher.stop();
+  });
+
+  it('continues reading after log truncation', async () => {
+    const watcher = new Watcher(logDir);
+    const onLine = vi.fn();
+
+    watcher.start(onLine);
+    fs.appendFileSync(logFile, 'Before truncate\n');
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith('Before truncate');
+    });
+
+    fs.writeFileSync(logFile, 'After truncate\n');
+
+    await vi.waitFor(() => {
+      expect(onLine).toHaveBeenCalledWith('After truncate');
+    });
+
+    watcher.stop();
+  });
 });
