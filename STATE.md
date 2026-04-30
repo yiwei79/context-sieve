@@ -29,7 +29,7 @@ Last reconciled: 2026-05-01.
    - Implemented stateful `Messenger` request IDs and `SIEVE_RULE:` extraction.
    - Implemented ephemeral reflection prompt support in `Injector`.
    - Integrated Messenger into the daemon loop in `src/sieve/index.ts`.
-   - **Known gap:** reflection prompt timeout/expiry is not implemented yet.
+   - Implemented reflection timeout/expiry so stale prompts are removed and placeholder ledger entries are rejected.
 4. **Productization Baseline**
    - Added npm package shape and `bin` mapping for `context-sieve`.
    - Added path resolution relative to `process.cwd()` for local project state.
@@ -55,15 +55,15 @@ Current defaults:
 1. Logs: `.sieve/logs` via the `tail` log source adapter.
 2. Context: `.sieve/context.md` with replace strategy.
 3. Ledger: `.sieve/memory.jsonl`.
+4. Reflection timeout: `300000` ms.
 
 Legacy Gemini support is available through explicit config, not default product identity.
 
 Remaining priority order:
 
-1. Add reflection prompt timeout/expiry handling.
-2. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
-3. Add checked-in CI/release automation for the dedicated repo.
-4. Replace shell/tail behavior with a portable watcher before standalone binary release.
+1. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
+2. Add checked-in CI/release automation for the dedicated repo.
+3. Replace shell/tail behavior with a portable watcher before standalone binary release.
 
 ## Technical Context for Next Agent
 

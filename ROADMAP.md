@@ -27,7 +27,7 @@ Last reconciled: 2026-05-01.
 - [ ] Watch ledger changes and rehydrate context after external status updates.
 - [ ] Add ignore/noise suppression rules.
 
-## Phase 3: Messenger Loopback - Complete With Known Gap
+## Phase 3: Messenger Loopback - Complete
 
 **Goal:** Replace placeholder rules with semantic lessons extracted from the active agent session.
 
@@ -36,7 +36,7 @@ Last reconciled: 2026-05-01.
 - [x] Add ephemeral reflection prompt support in `Injector`.
 - [x] Implement stateful `Messenger` request tracking.
 - [x] Integrate `SIEVE_RULE:` extraction into daemon loop.
-- [ ] Add timeout/expiry handling for ignored reflection prompts.
+- [x] Add timeout/expiry handling for ignored reflection prompts.
 
 ## Phase 4: Adapter & Distribution Hardening - Current
 

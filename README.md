@@ -48,6 +48,7 @@ By default, Context-Sieve uses provider-neutral paths:
 - Logs: `.sieve/logs`
 - Context target: `.sieve/context.md`
 - Ledger: `.sieve/memory.jsonl`
+- Reflection timeout: `300000` ms
 
 To target a compatibility file such as `AGENTS.md`, add `.sieve/config.json`:
 
@@ -74,7 +75,8 @@ This writes:
   ],
   "contextTargets": [
     { "path": ".gemini_context", "strategy": "replace", "legacy": true }
-  ]
+  ],
+  "reflectionTimeoutMs": 300000
 }
 ```
 

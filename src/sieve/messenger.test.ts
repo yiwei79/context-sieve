@@ -49,4 +49,36 @@ describe('Messenger', () => {
     messenger.requestReflection('req-recent');
     expect(messenger.getPrompt()).toContain('[ID: req-recent]');
   });
+
+  it('should expire stale reflection requests', () => {
+    let now = 1000;
+    const expired = vi.fn();
+    const callback = vi.fn();
+    const messenger = new Messenger(callback, {
+      now: () => now,
+      reflectionTimeoutMs: 50,
+      onReflectionExpired: expired,
+    });
+
+    messenger.requestReflection('req-timeout');
+    now = 1049;
+    expect(messenger.expireStaleRequests()).toEqual([]);
+
+    now = 1050;
+    expect(messenger.expireStaleRequests()).toEqual(['req-timeout']);
+    expect(expired).toHaveBeenCalledWith('req-timeout');
+
+    messenger.handleLine('SIEVE_RULE: Too late');
+    expect(callback).not.toHaveBeenCalled();
+  });
+
+  it('should expose the latest pending reflection request', () => {
+    const messenger = new Messenger(vi.fn());
+
+    expect(messenger.getLatestPendingRequestId()).toBeUndefined();
+    messenger.requestReflection('req-1');
+    messenger.requestReflection('req-2');
+
+    expect(messenger.getLatestPendingRequestId()).toBe('req-2');
+  });
 });

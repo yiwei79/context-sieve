@@ -24,6 +24,7 @@ describe('Sieve config', () => {
     const config = createDefaultConfig(cwd);
 
     expect(config.ledgerPath).toBe(path.join(cwd, '.sieve/memory.jsonl'));
+    expect(config.reflectionTimeoutMs).toBe(300000);
     expect(config.logSources).toEqual([
       {
         type: 'tail',
@@ -65,6 +66,7 @@ describe('Sieve config', () => {
       path.join(cwd, '.sieve/config.json'),
       JSON.stringify({
         ledgerPath: '.sieve/custom-ledger.jsonl',
+        reflectionTimeoutMs: 1000,
         logSources: [{ type: 'tail', path: 'logs/agent' }],
         contextTargets: [{ path: 'AGENTS.md', strategy: 'managed-block' }],
       }),
@@ -73,6 +75,7 @@ describe('Sieve config', () => {
     const config = loadConfig(cwd);
 
     expect(config.ledgerPath).toBe(path.join(cwd, '.sieve/custom-ledger.jsonl'));
+    expect(config.reflectionTimeoutMs).toBe(1000);
     expect(config.logSources[0].path).toBe(path.join(cwd, 'logs/agent'));
     expect(config.contextTargets[0]).toEqual({
       path: path.join(cwd, 'AGENTS.md'),

@@ -62,10 +62,11 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/ledger.ts`: The hybrid storage for rules.
 - `src/sieve/injector.ts`: The tool that hydrates the agent's context.
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.
+- `src/sieve/daemon.ts`: The daemon loop and reflection expiry coordinator.
 - `src/sieve/watcher.ts`: The log tailing implementation.
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **Reflection Timeout:** Add graceful expiry when the active agent ignores a `SIEVE_RULE:` prompt.
+- **Negotiator Review:** Add `context-sieve review` for edit/approve/reject flows over pending ledger entries.
 - **Codex/OpenCode Compatibility:** Prefer `.sieve/context.md` or `AGENTS.md` managed blocks for new context hydration while preserving Gemini support as a legacy adapter.
 - **Distribution Hardening:** Add checked-in CI/release workflows and standalone release paths.

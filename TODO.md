@@ -19,7 +19,6 @@ Last reconciled: 2026-05-01.
 - [ ] Implement `context-sieve review` CLI.
 - [ ] Add edit/approve/reject flow for pending ledger entries.
 - [ ] Watch ledger updates and rehydrate context after external status changes.
-- [ ] Add timeout/expiry handling for ignored reflection prompts.
 - [ ] Add ignore/noise suppression patterns.
 
 ## Completed
@@ -30,4 +29,5 @@ Last reconciled: 2026-05-01.
 - [x] Implement stateful `Messenger` request tracking.
 - [x] Integrate Messenger loopback into the daemon.
 - [x] Add `context-sieve init --profile ...` and runtime `--profile` selection.
+- [x] Add timeout/expiry handling for ignored reflection prompts.
 - [x] Remove tracked `node_modules/` from the repo index.

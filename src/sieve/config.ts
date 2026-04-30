@@ -5,10 +5,12 @@ import type { LogSourceConfig } from './logSource';
 
 export type SieveMode = 'auto' | 'strict';
 export type SieveProfile = 'default' | 'legacy-gemini';
+export const DEFAULT_REFLECTION_TIMEOUT_MS = 300000;
 
 export interface SieveConfig {
   mode: SieveMode;
   ledgerPath: string;
+  reflectionTimeoutMs: number;
   logSources: LogSourceConfig[];
   contextTargets: ContextTargetConfig[];
 }
@@ -16,6 +18,7 @@ export interface SieveConfig {
 interface RawSieveConfig {
   mode?: SieveMode;
   ledgerPath?: string;
+  reflectionTimeoutMs?: number;
   logSources?: Array<Partial<LogSourceConfig> & { path: string }>;
   contextTargets?: Array<Partial<ContextTargetConfig> & { path: string }>;
 }
@@ -39,6 +42,7 @@ function normalizeConfig(raw: RawSieveConfig, cwd: string): SieveConfig {
   return {
     mode: raw.mode ?? defaults.mode,
     ledgerPath: resolveFromCwd(cwd, raw.ledgerPath ?? defaults.ledgerPath),
+    reflectionTimeoutMs: raw.reflectionTimeoutMs ?? defaults.reflectionTimeoutMs,
     logSources: (raw.logSources ?? defaults.logSources).map((source) => ({
       type: source.type ?? 'tail',
       path: resolveFromCwd(cwd, source.path),
@@ -56,6 +60,7 @@ function createRawDefaultConfig(): Required<RawSieveConfig> {
   return {
     mode: 'auto',
     ledgerPath: '.sieve/memory.jsonl',
+    reflectionTimeoutMs: DEFAULT_REFLECTION_TIMEOUT_MS,
     logSources: [
       {
         type: 'tail',
@@ -77,6 +82,7 @@ function createRawLegacyGeminiConfig(): Required<RawSieveConfig> {
   return {
     mode: 'auto',
     ledgerPath: '.sieve/memory.jsonl',
+    reflectionTimeoutMs: DEFAULT_REFLECTION_TIMEOUT_MS,
     logSources: [
       {
         type: 'tail',
