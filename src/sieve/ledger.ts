@@ -2,10 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
+export type LedgerStatus = 'pending' | 'approved' | 'rejected';
+
 export interface LedgerEntry {
   id: string;
   rule: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: LedgerStatus;
   created_at: string;
   metadata: {
     source_arc: string[];
@@ -29,6 +31,14 @@ export class Ledger {
     fs.appendFileSync(absoluteLocalPath, JSON.stringify(rule) + '\n');
   }
 
+  private writeAll(entries: LedgerEntry[]) {
+    const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
+    fs.writeFileSync(
+      absoluteLocalPath,
+      entries.map((entry) => JSON.stringify(entry)).join('\n') + (entries.length > 0 ? '\n' : '')
+    );
+  }
+
   add(partial: Partial<LedgerEntry>): LedgerEntry {
     const entry: LedgerEntry = {
       id: Math.random().toString(36).substring(2, 11),
@@ -41,20 +51,37 @@ export class Ledger {
     return entry;
   }
 
-  updateRule(id: string, rule: string, status: LedgerEntry['status'] = 'approved') {
+  updateEntry(id: string, update: Partial<Pick<LedgerEntry, 'rule' | 'status'>>): LedgerEntry | undefined {
     const all = this.getAll();
+    let updatedEntry: LedgerEntry | undefined;
+
     const updated = all.map((entry) => {
       if (entry.id === id) {
-        return { ...entry, rule, status };
+        updatedEntry = { ...entry, ...update };
+        return updatedEntry;
       }
+
       return entry;
     });
 
-    const absoluteLocalPath = path.resolve(process.cwd(), this.localPath);
-    fs.writeFileSync(
-      absoluteLocalPath,
-      updated.map((e) => JSON.stringify(e)).join('\n') + (updated.length > 0 ? '\n' : '')
-    );
+    if (!updatedEntry) {
+      return undefined;
+    }
+
+    this.writeAll(updated);
+    return updatedEntry;
+  }
+
+  updateRule(id: string, rule: string, status: LedgerEntry['status'] = 'approved') {
+    return this.updateEntry(id, { rule, status });
+  }
+
+  findById(id: string): LedgerEntry | undefined {
+    return this.getAll().find((entry) => entry.id === id);
+  }
+
+  getByStatus(status: LedgerStatus): LedgerEntry[] {
+    return this.getAll().filter((entry) => entry.status === status);
   }
 
   getAll(): LedgerEntry[] {

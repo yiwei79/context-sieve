@@ -9,7 +9,7 @@ Last reconciled: 2026-05-01.
 - **Phase:** Phase 4: Adapter & Distribution Hardening.
 - **Environment:** Dedicated product repository (`yiwei79/context-sieve`) nested locally inside `FunProjects`.
 - **Current Branch:** `main`.
-- **Verification:** GREEN locally with `npm test` and `npm run build`.
+- **Verification:** GREEN locally with `npm run harness`, `npm test`, and `npm run build`.
 - **Repo Hygiene:** `node_modules/` is no longer tracked; local install remains on disk and `.gitignore` excludes generated state.
 
 ## Completed Milestones
@@ -49,6 +49,11 @@ Last reconciled: 2026-05-01.
    - Added `src/sieve/harness.ts` with deterministic product-contract scenarios.
    - Added `src/sieve/harness.test.ts` so unit verification fails if the product contract regresses.
    - Harness covers default context hydration, managed `AGENTS.md` blocks, explicit legacy Gemini behavior, reflection timeout cleanup, and pending-rule trust boundaries.
+8. **Phase 4 Context Governance and CI**
+   - Accepted `docs/superpowers/specs/2026-05-01-context-governance.md` as the current governance ADR.
+   - Added `.github/workflows/ci.yml` for `npm run harness`, `npm test`, and `npm run build`.
+   - Added `context-sieve review` list/edit/approve/reject for pending ledger entries.
+   - Review mutations rehydrate configured context targets from ledger state.
 
 ## Active Phase 4 Boundary
 
@@ -65,13 +70,13 @@ Legacy Gemini support is available through explicit config, not default product 
 
 Remaining priority order:
 
-1. Revisit the deferred `context-sieve review` CLI now that the config/target model exists.
-2. Add checked-in CI/release automation for the dedicated repo.
+1. Add npm publish and standalone binary release automation.
+2. Watch ledger changes and rehydrate context after external status updates.
 3. Replace shell/tail behavior with a portable watcher before standalone binary release.
 
 ## Technical Context for Next Agent
 
-- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`.
+- **Primary Source:** `src/sieve/index.ts`, `src/sieve/cli.ts`, `src/sieve/daemon.ts`, `src/sieve/harness.ts`, `src/sieve/messenger.ts`, `src/sieve/processor.ts`, `src/sieve/injector.ts`, `src/sieve/ledger.ts`, `docs/superpowers/specs/2026-05-01-context-governance.md`.
 - **Current Key Loop:** Detection (`SieveEngine`) -> Prompt (`Injector`) -> Signal (`Messenger`) -> Update (`Ledger`) -> Hydrate (`Injector`).
 - **Current adapter defaults:** `src/sieve/config.ts` defaults to `.sieve/logs` and `.sieve/context.md`; legacy `.gemini/logs` and `.gemini_context` are explicit config choices.
 - **Planning Constraint:** Do not wire Syntropy or root-local paths into this product. Keep Context-Sieve independently releasable.

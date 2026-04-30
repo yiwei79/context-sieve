@@ -13,12 +13,12 @@ Last reconciled: 2026-05-01.
 - [x] Update README and user guide after adapter behavior is implemented.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
 - [x] Add deterministic product harness for context-governance scenarios.
-- [ ] Add checked-in GitHub Actions CI for the dedicated repo.
+- [x] Add checked-in GitHub Actions CI for the dedicated repo.
 
 ## Deferred Phase 2/3 Hardening
 
-- [ ] Implement `context-sieve review` CLI.
-- [ ] Add edit/approve/reject flow for pending ledger entries.
+- [x] Implement `context-sieve review` CLI.
+- [x] Add edit/approve/reject flow for pending ledger entries.
 - [ ] Watch ledger updates and rehydrate context after external status changes.
 - [ ] Add ignore/noise suppression patterns.
 
@@ -32,4 +32,5 @@ Last reconciled: 2026-05-01.
 - [x] Add `context-sieve init --profile ...` and runtime `--profile` selection.
 - [x] Add timeout/expiry handling for ignored reflection prompts.
 - [x] Add `npm run harness` product-contract verification.
+- [x] Add Context Governance ADR.
 - [x] Remove tracked `node_modules/` from the repo index.

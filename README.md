@@ -49,6 +49,15 @@ Run once with a profile override without writing config:
 context-sieve --profile legacy-gemini
 ```
 
+Review pending lessons before they become verified invariants:
+
+```bash
+context-sieve review
+context-sieve review edit <id> "Refined rule text"
+context-sieve review approve <id>
+context-sieve review reject <id>
+```
+
 ### Configuration
 By default, Context-Sieve uses provider-neutral paths:
 - Logs: `.sieve/logs`
@@ -93,6 +102,7 @@ This writes:
 - **The Adapters:** Agent log and context targets should be provider-neutral. Gemini support is a legacy adapter, not the product identity.
 - **The Ledger:** Uses a Hybrid model. Project-specific traps stay in `.sieve/memory.jsonl`, while your personal developer persona stays in `~/.sieve/global.json`.
 - **The Messenger:** Prompts the active agent for `SIEVE_RULE:` after a failure-to-success arc and records the semantic lesson.
+- **The Review CLI:** Lets humans edit, approve, or reject pending lessons before they become verified invariants.
 - **The Harness:** Runs deterministic product-contract scenarios without real watchers or external agents.
 
 ## License

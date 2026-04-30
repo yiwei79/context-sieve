@@ -11,7 +11,7 @@ describe('Context-Sieve product harness', () => {
 
     const reports = runHarness();
 
-    expect(reports).toHaveLength(5);
+    expect(reports).toHaveLength(6);
     expect(reports.every((report) => report.status === 'pass')).toBe(true);
   });
 });

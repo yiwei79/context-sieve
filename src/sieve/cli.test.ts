@@ -3,9 +3,20 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { createCli } from './cli';
+import { Ledger } from './ledger';
 
 describe('CLI config ergonomics', () => {
   const tempDirs: string[] = [];
+
+  function createTempProject(prefix: string) {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+    tempDirs.push(cwd);
+    return cwd;
+  }
+
+  function createLedger(cwd: string) {
+    return new Ledger(path.join(cwd, '.sieve/memory.jsonl'));
+  }
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
@@ -14,8 +25,7 @@ describe('CLI config ergonomics', () => {
   });
 
   it('writes legacy Gemini config from init without starting the daemon', async () => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'context-sieve-cli-init-'));
-    tempDirs.push(cwd);
+    const cwd = createTempProject('context-sieve-cli-init-');
     const startDaemon = vi.fn();
     const output = vi.fn();
     const cli = createCli({ cwd, startDaemon, output });
@@ -30,8 +40,7 @@ describe('CLI config ergonomics', () => {
   });
 
   it('starts the daemon with a runtime profile override', async () => {
-    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'context-sieve-cli-run-'));
-    tempDirs.push(cwd);
+    const cwd = createTempProject('context-sieve-cli-run-');
     const startDaemon = vi.fn();
     const cli = createCli({ cwd, startDaemon, output: vi.fn() });
 
@@ -41,5 +50,63 @@ describe('CLI config ergonomics', () => {
     const config = startDaemon.mock.calls[0][0];
     expect(config.logSources[0].path).toBe(path.join(cwd, '.gemini/logs'));
     expect(config.contextTargets[0].path).toBe(path.join(cwd, '.gemini_context'));
+  });
+
+  it('lists pending review entries without starting the daemon', async () => {
+    const cwd = createTempProject('context-sieve-cli-review-list-');
+    const entry = createLedger(cwd).add({ rule: 'Review provider-neutral context.' });
+    const startDaemon = vi.fn();
+    const output = vi.fn();
+    const cli = createCli({ cwd, startDaemon, output });
+
+    await cli.parseAsync(['node', 'context-sieve', 'review']);
+
+    expect(startDaemon).not.toHaveBeenCalled();
+    expect(output).toHaveBeenCalledWith(expect.stringContaining(entry.id));
+    expect(output).toHaveBeenCalledWith(expect.stringContaining('Review provider-neutral context.'));
+  });
+
+  it('approves a pending review entry and rehydrates context', async () => {
+    const cwd = createTempProject('context-sieve-cli-review-approve-');
+    const entry = createLedger(cwd).add({ rule: 'Approved lessons hydrate as verified invariants.' });
+    const cli = createCli({ cwd, startDaemon: vi.fn(), output: vi.fn() });
+
+    await cli.parseAsync(['node', 'context-sieve', 'review', 'approve', entry.id]);
+
+    const entries = createLedger(cwd).getAll();
+    const context = fs.readFileSync(path.join(cwd, '.sieve/context.md'), 'utf-8');
+    expect(entries[0].status).toBe('approved');
+    expect(context).toContain('Verified Invariants');
+    expect(context).toContain('Approved lessons hydrate as verified invariants.');
+    expect(context).not.toContain('Proposed Lessons');
+  });
+
+  it('edits a pending review entry without approving it', async () => {
+    const cwd = createTempProject('context-sieve-cli-review-edit-');
+    const entry = createLedger(cwd).add({ rule: 'Old pending lesson.' });
+    const cli = createCli({ cwd, startDaemon: vi.fn(), output: vi.fn() });
+
+    await cli.parseAsync(['node', 'context-sieve', 'review', 'edit', entry.id, 'Edited', 'pending', 'lesson.']);
+
+    const entries = createLedger(cwd).getAll();
+    const context = fs.readFileSync(path.join(cwd, '.sieve/context.md'), 'utf-8');
+    expect(entries[0].status).toBe('pending');
+    expect(entries[0].rule).toBe('Edited pending lesson.');
+    expect(context).toContain('Proposed Lessons');
+    expect(context).toContain('Edited pending lesson.');
+    expect(context).not.toContain('Old pending lesson.');
+  });
+
+  it('rejects a pending review entry and removes it from hydrated context', async () => {
+    const cwd = createTempProject('context-sieve-cli-review-reject-');
+    const entry = createLedger(cwd).add({ rule: 'Rejected lessons must not hydrate.' });
+    const cli = createCli({ cwd, startDaemon: vi.fn(), output: vi.fn() });
+
+    await cli.parseAsync(['node', 'context-sieve', 'review', 'reject', entry.id]);
+
+    const entries = createLedger(cwd).getAll();
+    const context = fs.readFileSync(path.join(cwd, '.sieve/context.md'), 'utf-8');
+    expect(entries[0].status).toBe('rejected');
+    expect(context).not.toContain('Rejected lessons must not hydrate.');
   });
 });

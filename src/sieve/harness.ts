@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { createCli } from './cli';
 import { createDefaultConfig, createLegacyGeminiConfig, SieveConfig } from './config';
 import { startDaemon } from './daemon';
 import { LogSource } from './logSource';
@@ -37,14 +38,14 @@ function readFile(filePath: string) {
 
 function readLedger(filePath: string) {
   if (!fs.existsSync(filePath)) {
-    return [] as Array<{ rule: string; status: string }>;
+    return [] as Array<{ id: string; rule: string; status: string }>;
   }
 
   return readFile(filePath)
     .trim()
     .split('\n')
     .filter(Boolean)
-    .map((line) => JSON.parse(line) as { rule: string; status: string });
+    .map((line) => JSON.parse(line) as { id: string; rule: string; status: string });
 }
 
 function createRuntime(configFactory: (cwd: string) => SieveConfig): HarnessRuntime {
@@ -201,6 +202,39 @@ const scenarios: HarnessScenario[] = [
         assert(context.includes('Proposed Lessons'), 'Expected pending lesson in proposed section.');
         assert(context.includes('[Awaiting Reflection...]'), 'Expected placeholder while awaiting reflection.');
         assert(!context.includes('Verified Invariants'), 'Pending placeholder must not be trusted as a verified invariant.');
+      });
+    },
+  },
+  {
+    id: 'review-approval-promotes-pending-lesson',
+    run() {
+      withRuntime(createDefaultConfig, (runtime) => {
+        runtime.emit('Test failed: review case');
+        runtime.emit('Test passed before human review');
+
+        const ledgerPath = path.join(runtime.cwd, '.sieve/memory.jsonl');
+        const entry = readLedger(ledgerPath)[0];
+        assert(entry?.status === 'pending', 'Expected pending entry before review.');
+
+        createCli({
+          cwd: runtime.cwd,
+          output: () => undefined,
+          startDaemon: () => undefined,
+        }).parse(['node', 'context-sieve', 'review', 'edit', entry.id, 'Reviewed governance lesson.']);
+
+        createCli({
+          cwd: runtime.cwd,
+          output: () => undefined,
+          startDaemon: () => undefined,
+        }).parse(['node', 'context-sieve', 'review', 'approve', entry.id]);
+
+        const context = readFile(path.join(runtime.cwd, '.sieve/context.md'));
+        const reviewed = readLedger(ledgerPath)[0];
+        assert(reviewed?.status === 'approved', 'Expected reviewed entry to be approved.');
+        assert(context.includes('Verified Invariants'), 'Expected approved rule in verified section.');
+        assert(context.includes('Reviewed governance lesson.'), 'Expected edited rule to hydrate.');
+        assert(!context.includes('Reflection Prompt'), 'Review should clear stale reflection prompt.');
+        assert(!context.includes('[Awaiting Reflection...]'), 'Review should replace placeholder text.');
       });
     },
   },

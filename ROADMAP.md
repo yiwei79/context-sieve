@@ -22,8 +22,8 @@ Last reconciled: 2026-05-01.
 - [x] Support `pending`, `approved`, and `rejected` statuses.
 - [x] Render Verified Invariants and Proposed Lessons from the ledger.
 - [x] Persist local project memory under `.sieve/memory.jsonl`.
-- [ ] Implement `context-sieve review` CLI.
-- [ ] Add edit/approve/reject review flow.
+- [x] Implement `context-sieve review` CLI.
+- [x] Add edit/approve/reject review flow.
 - [ ] Watch ledger changes and rehydrate context after external status updates.
 - [ ] Add ignore/noise suppression rules.
 
@@ -50,7 +50,7 @@ Last reconciled: 2026-05-01.
 - [x] Add Codex/OpenCode-compatible tests for default context hydration.
 - [x] Add CLI/config ergonomics for selecting default vs legacy profiles.
 - [x] Add deterministic product harness for context-governance scenarios.
-- [ ] Add checked-in GitHub Actions CI for this dedicated repo.
+- [x] Add checked-in GitHub Actions CI for this dedicated repo.
 - [ ] Add npm publish and standalone binary release workflow.
 
 ## Phase 5: Shared Memory - Future

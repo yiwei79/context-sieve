@@ -44,11 +44,21 @@ To verify the product contract without real watchers or external agents:
 npm run harness
 ```
 
+To review pending lessons:
+
+```bash
+context-sieve review
+context-sieve review edit <id> "Refined rule text"
+context-sieve review approve <id>
+context-sieve review reject <id>
+```
+
 ### What happens?
 - The **Watcher** tails the current log source. Today this defaults to `.sieve/logs`.
 - The **SieveEngine** detects the breakthrough arc.
 - The **Messenger** injects a reflection prompt and waits for `SIEVE_RULE: <lesson>`.
 - The **Ledger** stores the extracted lesson.
+- The **Review CLI** lets humans edit, approve, or reject pending lessons.
 - The **Injector** hydrates the current context target. Today this defaults to `.sieve/context.md`; `AGENTS.md` can be used with a managed block, and `.gemini_context` is available as a legacy target.
 
 ## 4. How it prevents Context Rot
@@ -70,10 +80,11 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/messenger.ts`: The loopback prompt coordinator for semantic rule extraction.
 - `src/sieve/daemon.ts`: The daemon loop and reflection expiry coordinator.
 - `src/sieve/harness.ts`: Deterministic product-contract scenarios.
+- `docs/superpowers/specs/2026-05-01-context-governance.md`: Current governance ADR.
 - `src/sieve/watcher.ts`: The log tailing implementation.
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **Negotiator Review:** Add `context-sieve review` for edit/approve/reject flows over pending ledger entries.
-- **Codex/OpenCode Compatibility:** Prefer `.sieve/context.md` or `AGENTS.md` managed blocks for new context hydration while preserving Gemini support as a legacy adapter.
-- **Distribution Hardening:** Add checked-in CI/release workflows and standalone release paths.
+- **Distribution Hardening:** Add npm publish and standalone release paths.
+- **Ledger Reactivity:** Watch ledger updates and rehydrate context after external status changes.
+- **Watcher Portability:** Replace shell `tail` behavior before standalone binary release.

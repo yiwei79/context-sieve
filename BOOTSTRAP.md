@@ -27,6 +27,7 @@ npm run build
 | CLI commands | `src/sieve/cli.ts` |
 | Daemon runtime | `src/sieve/daemon.ts` |
 | Product harness | `src/sieve/harness.ts` |
+| Context governance ADR | `docs/superpowers/specs/2026-05-01-context-governance.md` |
 | Failure/success processing | `src/sieve/processor.ts` |
 | Persistent ledger | `src/sieve/ledger.ts` |
 | Context injection | `src/sieve/injector.ts` |

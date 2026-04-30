@@ -7,6 +7,8 @@ import {
   writeProfileConfig,
 } from './config';
 import { DaemonHandle, startDaemon as defaultStartDaemon } from './daemon';
+import { Injector } from './injector';
+import { Ledger, LedgerEntry } from './ledger';
 
 interface CliDependencies {
   cwd?: string;
@@ -16,6 +18,38 @@ interface CliDependencies {
 
 const profiles: SieveProfile[] = ['default', 'legacy-gemini'];
 let activeDaemon: DaemonHandle | void;
+
+function renderPendingEntries(entries: LedgerEntry[]) {
+  const pending = entries.filter((entry) => entry.status === 'pending');
+
+  if (pending.length === 0) {
+    return 'No pending rules.';
+  }
+
+  return [
+    'Pending rules:',
+    ...pending.map((entry) => `${entry.id}  ${entry.rule}`),
+  ].join('\n');
+}
+
+function requirePendingEntry(ledger: Ledger, id: string) {
+  const entry = ledger.findById(id);
+
+  if (!entry) {
+    throw new Error(`No ledger entry found for id "${id}".`);
+  }
+
+  if (entry.status !== 'pending') {
+    throw new Error(`Entry "${id}" is ${entry.status}; only pending entries can be reviewed.`);
+  }
+
+  return entry;
+}
+
+function rehydrateContext(config: SieveConfig, ledger: Ledger) {
+  Injector.clearReflectionPrompt();
+  Injector.injectFromLedger(ledger.getAll(), config.contextTargets);
+}
 
 function parseProfile(value?: string): SieveProfile | undefined {
   if (!value) {
@@ -56,6 +90,75 @@ export function createCli(dependencies: CliDependencies = {}) {
       const profile = parseProfile(selectedProfile) ?? 'default';
       const result = writeProfileConfig(profile, cwd);
       output(chalk.green(`Wrote ${profile} config to ${result.configPath}`));
+    });
+
+  const loadCliConfig = () => {
+    const profile = parseProfile(program.opts().profile);
+    return loadConfig(cwd, { profile });
+  };
+
+  const withReviewLedger = () => {
+    const config = loadCliConfig();
+    const ledger = new Ledger(config.ledgerPath);
+
+    return { config, ledger };
+  };
+
+  const listPending = () => {
+    const { ledger } = withReviewLedger();
+    output(renderPendingEntries(ledger.getAll()));
+  };
+
+  const review = program
+    .command('review')
+    .description('List and curate pending Context-Sieve rules.')
+    .action(listPending);
+
+  review
+    .command('list')
+    .description('List pending rules awaiting review.')
+    .action(listPending);
+
+  review
+    .command('approve')
+    .description('Approve a pending rule and rehydrate context.')
+    .argument('<id>', 'Pending ledger entry id')
+    .action((id: string) => {
+      const { config, ledger } = withReviewLedger();
+      requirePendingEntry(ledger, id);
+      const entry = ledger.updateEntry(id, { status: 'approved' });
+      rehydrateContext(config, ledger);
+      output(chalk.green(`Approved ${entry?.id}`));
+    });
+
+  review
+    .command('reject')
+    .description('Reject a pending rule and rehydrate context.')
+    .argument('<id>', 'Pending ledger entry id')
+    .action((id: string) => {
+      const { config, ledger } = withReviewLedger();
+      requirePendingEntry(ledger, id);
+      const entry = ledger.updateEntry(id, { status: 'rejected' });
+      rehydrateContext(config, ledger);
+      output(chalk.yellow(`Rejected ${entry?.id}`));
+    });
+
+  review
+    .command('edit')
+    .description('Edit a pending rule without approving it.')
+    .argument('<id>', 'Pending ledger entry id')
+    .argument('<rule...>', 'Replacement rule text')
+    .action((id: string, ruleParts: string[]) => {
+      const rule = ruleParts.join(' ').trim();
+      if (!rule) {
+        throw new Error('Replacement rule must not be empty.');
+      }
+
+      const { config, ledger } = withReviewLedger();
+      requirePendingEntry(ledger, id);
+      const entry = ledger.updateEntry(id, { rule });
+      rehydrateContext(config, ledger);
+      output(chalk.green(`Updated ${entry?.id}`));
     });
 
   return program;
