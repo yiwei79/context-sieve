@@ -11,10 +11,10 @@ The Sieve doesn't just record every change. It looks for a specific semantic pat
 When this "Arc" is detected, the Sieve extracts the lesson and saves it.
 
 ## 2. Installation & Setup
-Currently, the Sieve lives in the `superpowers-lab` workspace.
+The canonical Sieve lives in the `context-sieve-repo` workspace.
 
 ```bash
-cd superpowers-lab
+cd context-sieve-repo
 npm install
 ```
 
@@ -47,6 +47,6 @@ The agent is now "pre-aligned" with the project's living history, preventing it 
 - `src/sieve/index.ts`: The daemon entry point.
 
 ## 6. Next Steps
-- **Real Tailing:** Replace the mock stream in `index.ts` with a real `tail -f` on `.gemini/logs/`.
-- **The Negotiator:** Implement the interactive CLI step to confirm rules before they are injected.
-- **Global Persona:** Configure `ledger.ts` to sync with your `~/.sieve/global.json`.
+- **Distribution Hardening:** Improve packaging and standalone release paths.
+- **Parser Coverage:** Support more agent log formats beyond Gemini-style logs.
+- **Ledger Performance:** Keep project and global memory fast as histories grow.

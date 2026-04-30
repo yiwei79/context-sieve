@@ -12,7 +12,8 @@
     "ai",
     "agent",
     "context",
-    "gemini",
+    "codex",
+    "opencode",
     "daemon"
   ],
   "main": "dist/sieve/index.js",

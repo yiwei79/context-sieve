@@ -10,9 +10,9 @@ When building with AI agents, they often repeat the same mistakes. You might fix
 
 ## The Solution: Semantic "Thought-Scraping"
 **Context-Sieve** is a "plug-and-forget" background daemon.
-1. **Capture:** It watches your `.gemini/logs/` and source files.
+1. **Capture:** It watches configured agent logs and source files.
 2. **Sieve:** It detects "Success-after-Failure" arcs (e.g., an agent fails a test, realizes the bug, and fixes it).
-3. **Hydrate:** It extracts the "Lesson" and auto-injects it into a high-signal `.gemini_context` file.
+3. **Hydrate:** It extracts the "Lesson" and auto-injects it into a high-signal context target such as `AGENTS.md`, `.sieve/context.md`, or a legacy `.gemini_context` file.
 
 The next agent that wakes up instantly reads:
 > *Rule #1: Always use `connectSafe()` in Auth to prevent V03 race conditions.*
@@ -34,6 +34,7 @@ context-sieve
 
 ## Architecture
 - **The Engine:** Stream-processes logs to find semantic breakthroughs.
+- **The Adapters:** Agent log and context targets should be provider-neutral. Gemini support is a legacy adapter, not the product identity.
 - **The Ledger:** Uses a Hybrid model. Project-specific traps stay in `.sieve/memory.jsonl`, while your personal developer persona stays in `~/.sieve/global.json`.
 
 ## License
